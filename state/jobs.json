@@ -1,7 +1,7 @@
 {
   "_comment": "LIVE state file on branch pipeline-state. Edited by core/github_sync.py via GitHub Contents API.",
   "version": 1,
-  "updated_at": "2026-12-17T23:24:43Z",
+  "updated_at": "2026-12-17T23:26:32Z",
   "jobs": {
     "demo_001": {
       "job_id": "demo_001",
@@ -39,10 +39,11 @@
         ]
       },
       "scripts": {
-        "stage1_raw": "state/jobs/e2e-perception-001/stage1_raw.json"
+        "stage1_raw": "state/jobs/e2e-perception-001/stage1_raw.json",
+        "perception_raw": "state/jobs/e2e-perception-001/perception_raw.json"
       },
-      "status": "PERCEPTION_RUNNING",
-      "updated_at": "2026-12-17T23:24:43Z",
+      "status": "PERCEPTION_COMPLETED",
+      "updated_at": "2026-12-17T23:26:32Z",
       "history": [
         {
           "phase": 0,
@@ -61,9 +62,15 @@
           "status": "PERCEPTION_RUNNING",
           "at": "2026-12-17T23:24:43Z",
           "message": "Perception phase started on 2x T4"
+        },
+        {
+          "phase": 1,
+          "status": "PERCEPTION_COMPLETED",
+          "at": "2026-12-17T23:26:32Z",
+          "message": "Perception phase complete: 44 segments, 1 speaker clusters"
         }
       ],
-      "detected_language": "vi",
+      "detected_language": "zh",
       "speaker_count": 1,
       "error": "RuntimeError: Multi-GPU worker failure(s):\nGPU 1: worker exited without a result"
     }
