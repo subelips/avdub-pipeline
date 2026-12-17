@@ -1,7 +1,7 @@
 {
   "_comment": "LIVE state file on branch pipeline-state. Edited by core/github_sync.py via GitHub Contents API.",
   "version": 1,
-  "updated_at": "2026-12-17T23:18:33Z",
+  "updated_at": "2026-12-17T23:20:05Z",
   "jobs": {
     "demo_001": {
       "job_id": "demo_001",
@@ -41,8 +41,8 @@
       "scripts": {
         "stage1_raw": "state/jobs/e2e-perception-001/stage1_raw.json"
       },
-      "status": "PERCEPTION_RUNNING",
-      "updated_at": "2026-12-17T23:18:33Z",
+      "status": "FAILED",
+      "updated_at": "2026-12-17T23:20:05Z",
       "history": [
         {
           "phase": 0,
@@ -61,11 +61,17 @@
           "status": "PERCEPTION_RUNNING",
           "at": "2026-12-17T23:18:33Z",
           "message": "Perception phase started on 2x T4"
+        },
+        {
+          "phase": 1,
+          "status": "FAILED",
+          "at": "2026-12-17T23:20:05Z",
+          "message": "Perception phase failed"
         }
       ],
       "detected_language": "vi",
       "speaker_count": 1,
-      "error": "RuntimeError: Multi-GPU worker failure(s):\nGPU 0 failed:\nTraceback (most recent call last):\n  File \"/kaggle/working/core/utils.py\", line 153, in _gpu_worker\n    payload[\"data\"] = fn(chunk, **kwargs)\n                      ~~^^^^^^^^^^^^^^^^^\n  File \"/kaggle/working/run_perception.py\", line 147, in worker_audio\n    ensure_cuda_runtime()\n    ~~~~~~~~~~~~~~~~~~~^^\n  File \"/kaggle/working/run_perception.py\", line 95, in ensure_cuda_runtime\n    for path in sorted(glob.glob(str(Path(d) / so + \"*\"))):\n                                     ~~~~~~~~~~~~~^~~~~\nTypeError: unsupported operand type(s) for +: 'PosixPath' and 'str'\n\nGPU 1: worker exited without a result"
+      "error": "RuntimeError: Multi-GPU worker failure(s):\nGPU 1: worker exited without a result"
     }
   }
 }
