@@ -101,7 +101,10 @@ def worker_audio(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any]
 
     # ---------- 1. Whisper-large-v3, FP16 -------------------------------- #
     logger.info("[cuda:0] loading Whisper %s (float16)", cfg["whisper_model"])
-    whisper = WhisperModel(cfg["whisper_model"], device="cuda:0", compute_type="float16")
+    # ctranslate2 (faster-whisper backend) expects device="cuda"; "cuda:0" is
+    # rejected with "unsupported device". CUDA_VISIBLE_DEVICES already pins this
+    # worker to a single physical card, so plain "cuda" is the correct choice.
+    whisper = WhisperModel(cfg["whisper_model"], device="cuda", compute_type="float16")
     seg_iter, info = whisper.transcribe(
         str(audio_path),
         beam_size=5,
@@ -311,15 +314,14 @@ def worker_visual(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any
     # [{"rec_texts": [...], "rec_scores": [...]}]. Support both generations.
     from paddleocr import PaddleOCR
 
-    sig = inspect.signature(PaddleOCR.__init__).parameters
-    ocr_kwargs: Dict[str, Any] = {"lang": cfg["ocr_lang"]}
-    if "device" in sig:                       # PaddleOCR >= 3.x
-        ocr_kwargs["device"] = "gpu:0"
-    else:                                     # PaddleOCR 2.x
-        ocr_kwargs.update({"use_gpu": True, "gpu_id": 0})
-    if "show_log" in sig:                     # only exists in 2.x
-        ocr_kwargs["show_log"] = False
-    ocr = PaddleOCR(**ocr_kwargs)
+    # PaddleOCR 3.x hides ``device`` behind **kwargs (inspect.signature misses
+    # it) and rejects the legacy ``use_gpu`` / ``show_log`` flags. Construct
+    # with the 3.x form first, fall back to 2.x only if that fails. This worker
+    # sees one card via CUDA_VISIBLE_DEVICES, so GPU index 0 is correct.
+    try:
+        ocr = PaddleOCR(lang=cfg["ocr_lang"], device="gpu:0")
+    except (TypeError, ValueError):
+        ocr = PaddleOCR(lang=cfg["ocr_lang"], use_gpu=True, gpu_id=0, show_log=False)
     logger.info("[cuda:1] PaddleOCR initialised (lang=%s)", cfg["ocr_lang"])
 
     def extract_texts(result: Any) -> List[str]:
