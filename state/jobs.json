@@ -1,7 +1,7 @@
 {
   "_comment": "LIVE state file on branch pipeline-state. Edited by core/github_sync.py via GitHub Contents API.",
   "version": 1,
-  "updated_at": "2026-12-17T22:52:09Z",
+  "updated_at": "2026-12-17T22:55:51Z",
   "jobs": {
     "demo_001": {
       "job_id": "demo_001",
@@ -42,19 +42,19 @@
         "stage1_raw": "state/jobs/e2e-perception-001/stage1_raw.json"
       },
       "status": "QUEUED",
-      "updated_at": "2026-12-17T22:52:09Z",
+      "updated_at": "2026-12-17T22:55:51Z",
       "history": [
         {
           "phase": 0,
           "status": "QUEUED",
-          "at": "2026-12-17T22:52:09Z",
-          "message": "Reset for perception retry"
+          "at": "2026-12-17T22:55:51Z",
+          "message": "Reset for final perception run"
         },
         {
           "phase": 0,
           "status": "QUEUED",
-          "at": "2026-12-17T22:52:09Z",
-          "message": "Reset to QUEUED for retry after dependency fix"
+          "at": "2026-12-17T22:55:51Z",
+          "message": "Reset to QUEUED for final run"
         }
       ],
       "detected_language": "vi",
