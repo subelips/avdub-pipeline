@@ -386,7 +386,7 @@ def run(job_id: str, settings: Settings) -> None:
         )
 
         script_path = settings.state_script_path(job_id, "dub_script.json")
-        gh.write_json(script_path, script, f"[avdub] dub_script.json for {job_id}")
+        gh.write_json(script_path, script, f"[dubflow] dub_script.json for {job_id}")
         gh.update_job(
             job_id,
             {
@@ -431,7 +431,7 @@ def run(job_id: str, settings: Settings) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--job-id", default=os.environ.get("JOB_ID"))
-    args = parser.parse_args()
+    args, _unknown = parser.parse_known_args()  # ignore Jupyter/papermill injected argv
     settings = Settings.from_env(phase=PHASE)
     if args.job_id:
         settings.job_id = args.job_id

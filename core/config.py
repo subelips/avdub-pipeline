@@ -96,7 +96,7 @@ class Settings:
     release_tag_prefix: str = "job-"
     job_id: Optional[str] = None
     source_video_asset: str = "source.mp4"
-    work_dir: Path = field(default_factory=lambda: Path(os.environ.get("WORK_DIR", "/tmp/avdub")))
+    work_dir: Path = field(default_factory=lambda: Path(os.environ.get("WORK_DIR", "/tmp/dubflow")))
 
     telegram_bot_token: Optional[str] = None
     telegram_chat_id: Optional[str] = None
@@ -138,7 +138,7 @@ class Settings:
             release_tag_prefix=str(_env("RELEASE_TAG_PREFIX", "job-")),
             job_id=os.environ.get("JOB_ID"),
             source_video_asset=str(os.environ.get("SOURCE_VIDEO_ASSET", "source.mp4")),
-            work_dir=Path(os.environ.get("WORK_DIR", "/tmp/avdub")),
+            work_dir=Path(os.environ.get("WORK_DIR", "/tmp/dubflow")),
             telegram_bot_token=os.environ.get("TELEGRAM_BOT_TOKEN"),
             telegram_chat_id=os.environ.get("TELEGRAM_CHAT_ID"),
             whisper_model=str(_env("WHISPER_MODEL", "large-v3")),

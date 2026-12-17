@@ -1,5 +1,5 @@
 {
-  "id": "${KAGGLE_USER}/avdub-translation-translation",
+  "id": "${KAGGLE_USER}/dubflow-translation",
   "title": "AVDub Phase2 - Diarization & Vietnamese Localization",
   "language": "python",
   "kernel_type": "notebook",

@@ -398,7 +398,7 @@ def run(job_id: str, settings: Settings) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--job-id", default=os.environ.get("JOB_ID"))
-    args = parser.parse_args()
+    args, _unknown = parser.parse_known_args()  # ignore Jupyter/papermill injected argv
     settings = Settings.from_env(phase=PHASE)
     if args.job_id:
         settings.job_id = args.job_id

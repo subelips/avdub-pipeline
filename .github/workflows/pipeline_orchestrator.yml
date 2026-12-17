@@ -28,7 +28,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: avdub-${{ github.event.client_payload.job_id || inputs.job_id }}
+  group: dubflow-${{ github.event.client_payload.job_id || inputs.job_id }}
   cancel-in-progress: false
 
 jobs:
@@ -174,7 +174,7 @@ jobs:
           python .github/scripts/build_kernel.py \
             --phase "$PHASE" \
             --job-id "$JOB_ID" \
-            --output-dir "$RUNNER_TEMP/avdub-kernel"
+            --output-dir "$RUNNER_TEMP/dubflow-kernel"
 
       - name: Push kernel to Kaggle (2x T4)
         env:
@@ -184,11 +184,11 @@ jobs:
         run: |
           set -euo pipefail
           case "$PHASE" in
-            1) SLUG=avdub-perception ;;
-            2) SLUG=avdub-translation ;;
-            3) SLUG=avdub-synthesis ;;
+            1) SLUG=dubflow-perception ;;
+            2) SLUG=dubflow-translation ;;
+            3) SLUG=dubflow-synthesis ;;
           esac
-          kaggle kernels push -p "$RUNNER_TEMP/avdub-kernel"
+          kaggle kernels push -p "$RUNNER_TEMP/dubflow-kernel"
           echo "Submitted ${KAGGLE_USER}/${SLUG}. Completion is reported via repository_dispatch."
 
       - name: Monitor kernel run (best effort)
@@ -200,9 +200,9 @@ jobs:
         run: |
           set -uo pipefail
           case "$PHASE" in
-            1) SLUG=avdub-perception ;;
-            2) SLUG=avdub-translation ;;
-            3) SLUG=avdub-synthesis ;;
+            1) SLUG=dubflow-perception ;;
+            2) SLUG=dubflow-translation ;;
+            3) SLUG=dubflow-synthesis ;;
           esac
           # kaggle-cli v2 prints: '... has status "KernelWorkerStatus.ERROR"'.
           # Normalise that to a bare token so the case match is reliable and a

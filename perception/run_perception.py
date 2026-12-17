@@ -554,7 +554,7 @@ def run(job_id: str, settings: Settings) -> None:
 
         # ---- commit state and hand over to Translation phase ---- #
         script_path = settings.state_script_path(job_id, "perception_raw.json")
-        gh.write_json(script_path, perception_doc, f"[avdub] perception_raw.json for {job_id}")
+        gh.write_json(script_path, perception_doc, f"[dubflow] perception_raw.json for {job_id}")
         gh.update_job(
             job_id,
             {
@@ -605,7 +605,7 @@ def run(job_id: str, settings: Settings) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--job-id", default=os.environ.get("JOB_ID"))
-    args = parser.parse_args()
+    args, _unknown = parser.parse_known_args()  # ignore Jupyter/papermill injected argv
     settings = Settings.from_env(phase=PHASE)
     if args.job_id:
         settings.job_id = args.job_id

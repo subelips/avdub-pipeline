@@ -25,9 +25,9 @@ from typing import Dict, List, Tuple
 # since repeated numbered kernel pushes can look like automation abuse to
 # Kaggle's guardrails. Internal phase ids 1/2/3 remain in Python/GitHub only.
 PHASES: Dict[int, tuple[str, str, str]] = {
-    1: ("perception", "run_perception.py", "avdub-perception"),
-    2: ("translation", "run_translation.py", "avdub-translation"),
-    3: ("synthesis", "run_synthesis.py", "avdub-synthesis"),
+    1: ("perception", "run_perception.py", "dubflow-perception"),
+    2: ("translation", "run_translation.py", "dubflow-translation"),
+    3: ("synthesis", "run_synthesis.py", "dubflow-synthesis"),
 }
 
 SHARED_ENV_KEYS: List[str] = [
@@ -98,7 +98,7 @@ def make_notebook(
         f"_ENV = json.loads(base64.b64decode({env_blob!r}).decode('utf-8'))\n"
         "os.environ.update({k: str(v) for k, v in _ENV.items()})\n"
         "sys.path.insert(0, os.getcwd())\n"
-        "print('[avdub] recovered', len(_FILES), 'files; env keys:', len(_ENV))\n"
+        "print('[dubflow] recovered', len(_FILES), 'files; env keys:', len(_ENV))\n"
     )
 
     return {
@@ -127,7 +127,7 @@ def make_notebook(
                 "source": [
                     "import subprocess, sys\n",
                     "subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-q', '-r', 'requirements.txt'])\n",
-                    "print('[avdub] dependencies installed')\n",
+                    "print('[dubflow] dependencies installed')\n",
                 ],
             },
             {
@@ -197,7 +197,7 @@ def main() -> None:
         if key in os.environ:
             runtime_env[key] = os.environ[key]
     runtime_env["JOB_ID"] = args.job_id
-    runtime_env.setdefault("WORK_DIR", "/tmp/avdub")
+    runtime_env.setdefault("WORK_DIR", "/tmp/dubflow")
     runtime_env.setdefault("STATE_BRANCH", "pipeline-state")
     if "GITHUB_REPOSITORY" not in runtime_env and runtime_env.get("GITHUB_REPOSITORY_OWNER"):
         runtime_env["GITHUB_REPOSITORY"] = f"{runtime_env['GITHUB_REPOSITORY_OWNER']}/repo"

@@ -79,7 +79,7 @@ FFmpeg chạy trên CPU (đa luồng): `atempo` bị **kẹp trong [0.85, 1.25]*
 
    Mỗi kernel **chỉ đọc đúng cặp credential của phase mình** (`Settings.require_phase_credentials()`), dù cả 6 biến đều có mặt.
 
-3. Tạo 3 Kaggle notebook **private** với slug `avdub-perception`, `avdub-translation`, `avdub-synthesis` (hoặc để `kaggle kernels push` tạo lần đầu), bật **GPU T4 ×2** và **Internet**. Nếu account chưa có kernel, chạy `kaggle kernels push -p <kernel_dir>` thủ công một lần để đăng ký slug.
+3. Tạo 3 Kaggle notebook **private** với slug `dubflow-perception`, `dubflow-translation`, `dubflow-synthesis` (hoặc để `kaggle kernels push` tạo lần đầu), bật **GPU T4 ×2** và **Internet**. Nếu account chưa có kernel, chạy `kaggle kernels push -p <kernel_dir>` thủ công một lần để đăng ký slug.
 4. Cài đặt gói VieNeu-TTS v3 Turbo theo wheel của nhà cung cấp trong cell pip của Synthesis phase (`requirements.txt` có chỗ dành riêng). Wrapper thử lần lượt `vienu`, `vienu_tts`, `vienu_tts_v3` và các chữ ký `add_voice` phổ biến.
 
 > **Lưu ý model:** `Qwen4-VL` / `Qwen3-VL` trong bản thiết kế không có checkpoint công khai. Mặc định dùng `Qwen/Qwen2-VL-4B-Instruct`; đổi qua env `VLM_MODEL` khi có checkpoint mới. Các model khác đều override được: `WHISPER_MODEL`, `DEMUCS_MODEL`, `WAV2VEC_MODEL`, `TTS_MODEL`.
