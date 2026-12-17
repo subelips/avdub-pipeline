@@ -17,3 +17,6 @@ venv/
 .ipynb_checkpoints/
 
 .codebuddy/
+
+# Static dashboard repo (pushed separately)
+/avdub-dashboard/
