@@ -1,7 +1,7 @@
 {
   "_comment": "LIVE state file on branch pipeline-state. Edited by core/github_sync.py via GitHub Contents API.",
   "version": 1,
-  "updated_at": "2026-12-17T22:34:24Z",
+  "updated_at": "2026-12-17T22:34:34Z",
   "jobs": {
     "demo_001": {
       "job_id": "demo_001",
@@ -34,14 +34,20 @@
         "source": "source.mp4"
       },
       "scripts": {},
-      "status": "QUEUED",
-      "updated_at": "2026-12-17T22:34:24Z",
+      "status": "STAGE1_RUNNING",
+      "updated_at": "2026-12-17T22:34:34Z",
       "history": [
         {
           "stage": 0,
           "status": "QUEUED",
           "at": "2026-12-17T22:34:24Z",
           "message": "E2E perception test seeded from Google Drive sample video"
+        },
+        {
+          "stage": 1,
+          "status": "STAGE1_RUNNING",
+          "at": "2026-12-17T22:34:34Z",
+          "message": "Stage 1 started on 2x T4"
         }
       ]
     }
