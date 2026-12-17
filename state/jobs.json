@@ -1,7 +1,7 @@
 {
   "_comment": "LIVE state file on branch pipeline-state. Edited by core/github_sync.py via GitHub Contents API.",
   "version": 1,
-  "updated_at": "2026-12-17T23:08:51Z",
+  "updated_at": "2026-12-17T23:10:08Z",
   "jobs": {
     "demo_001": {
       "job_id": "demo_001",
@@ -41,8 +41,8 @@
       "scripts": {
         "stage1_raw": "state/jobs/e2e-perception-001/stage1_raw.json"
       },
-      "status": "PERCEPTION_RUNNING",
-      "updated_at": "2026-12-17T23:08:51Z",
+      "status": "FAILED",
+      "updated_at": "2026-12-17T23:10:08Z",
       "history": [
         {
           "phase": 0,
@@ -61,11 +61,17 @@
           "status": "PERCEPTION_RUNNING",
           "at": "2026-12-17T23:08:51Z",
           "message": "Perception phase started on 2x T4"
+        },
+        {
+          "phase": 1,
+          "status": "FAILED",
+          "at": "2026-12-17T23:10:08Z",
+          "message": "Perception phase failed"
         }
       ],
       "detected_language": "vi",
       "speaker_count": 1,
-      "error": "RuntimeError: Multi-GPU worker failure(s):\nGPU 0 failed:\nTraceback (most recent call last):\n  File \"/kaggle/working/core/utils.py\", line 153, in _gpu_worker\n    payload[\"data\"] = fn(chunk, **kwargs)\n                      ~~^^^^^^^^^^^^^^^^^\n  File \"/kaggle/working/run_perception.py\", line 108, in worker_audio\n    seg_iter, info = whisper.transcribe(\n                     ~~~~~~~~~~~~~~~~~~^\n        str(audio_path),\n        ^^^^^^^^^^^^^^^^\n    ...<3 lines>...\n        vad_parameters={\"min_silence_duration_ms\": 400},\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/usr/local/lib/python3.13/dist-packages/faster_whisper/transcribe.py\", line 876, in transcribe\n    audio = decode_audio(audio, sampling_rate=sampling_rate)\n  File \"/usr/local/lib/python3.13/dist-packages/faster_whisper/audio.py\", line 46, in decode_audio\n    with av.open(input_file, mode=\"r\", metadata_errors=\"ignore\") as container:\n         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"generated/av/container/core.py\", line 482, in av.container.core.open\nTypeError: open() got an unexpected keyword argument 'metadata_errors'\n\nGPU 1: worker exited without a result"
+      "error": "RuntimeError: Multi-GPU worker failure(s):\nGPU 0 failed:\nTraceback (most recent call last):\n  File \"/kaggle/working/core/utils.py\", line 153, in _gpu_worker\n    payload[\"data\"] = fn(chunk, **kwargs)\n                      ~~^^^^^^^^^^^^^^^^^\n  File \"/kaggle/working/run_perception.py\", line 120, in worker_audio\n    seg_iter, info = whisper.transcribe(\n                     ~~~~~~~~~~~~~~~~~~^\n        raw_audio,\n        ^^^^^^^^^^\n    ...<3 lines>...\n        vad_parameters={\"min_silence_duration_ms\": 400},\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/usr/local/lib/python3.13/dist-packages/faster_whisper/transcribe.py\", line 942, in transcribe\n    ) = self.detect_language(\n        ~~~~~~~~~~~~~~~~~~~~^\n        features=features[..., seek:],\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        language_detection_segments=language_detection_segments,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        language_detection_threshold=language_detection_threshold,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/usr/local/lib/python3.13/dist-packages/faster_whisper/transcribe.py\", line 1819, in detect_language\n    encoder_output = self.encode(\n        pad_or_trim(features[..., i : i + self.feature_extractor.nb_max_frames])\n    )\n  File \"/usr/local/lib/python3.13/dist-packages/faster_whisper/transcribe.py\", line 1400, in encode\n    return self.model.encode(features, to_cpu=to_cpu)\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Library libcublas.so.12 is not found or cannot be loaded\n\nGPU 1: worker exited without a result"
     }
   }
 }
