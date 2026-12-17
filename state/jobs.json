@@ -1,7 +1,7 @@
 {
   "_comment": "LIVE state file on branch pipeline-state. Edited by core/github_sync.py via GitHub Contents API.",
   "version": 1,
-  "updated_at": "2026-12-17T22:35:22Z",
+  "updated_at": "2026-12-17T22:49:03Z",
   "jobs": {
     "demo_001": {
       "job_id": "demo_001",
@@ -42,19 +42,19 @@
         "stage1_raw": "state/jobs/e2e-perception-001/stage1_raw.json"
       },
       "status": "QUEUED",
-      "updated_at": "2026-12-17T22:35:22Z",
+      "updated_at": "2026-12-17T22:49:03Z",
       "history": [
         {
-          "stage": 0,
+          "phase": 0,
           "status": "QUEUED",
-          "at": "2026-12-17T22:35:22Z",
-          "message": "Reset after local plumbing smoke test"
+          "at": "2026-12-17T22:49:03Z",
+          "message": "Seeded for perception test"
         },
         {
-          "stage": 0,
+          "phase": 0,
           "status": "QUEUED",
-          "at": "2026-12-17T22:35:22Z",
-          "message": "Reset to QUEUED for real T4x2 run"
+          "at": "2026-12-17T22:49:03Z",
+          "message": "Reset to clean QUEUED for perception test"
         }
       ],
       "detected_language": "vi",
