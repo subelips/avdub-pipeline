@@ -1,7 +1,7 @@
 {
   "_comment": "LIVE state file on branch pipeline-state. Edited by core/github_sync.py via GitHub Contents API.",
   "version": 1,
-  "updated_at": "2026-12-17T22:34:43Z",
+  "updated_at": "2026-12-17T22:35:22Z",
   "jobs": {
     "demo_001": {
       "job_id": "demo_001",
@@ -41,26 +41,20 @@
       "scripts": {
         "stage1_raw": "state/jobs/e2e-perception-001/stage1_raw.json"
       },
-      "status": "STAGE1_COMPLETED",
-      "updated_at": "2026-12-17T22:34:43Z",
+      "status": "QUEUED",
+      "updated_at": "2026-12-17T22:35:22Z",
       "history": [
         {
           "stage": 0,
           "status": "QUEUED",
-          "at": "2026-12-17T22:34:24Z",
-          "message": "E2E perception test seeded from Google Drive sample video"
+          "at": "2026-12-17T22:35:22Z",
+          "message": "Reset after local plumbing smoke test"
         },
         {
-          "stage": 1,
-          "status": "STAGE1_RUNNING",
-          "at": "2026-12-17T22:34:34Z",
-          "message": "Stage 1 started on 2x T4"
-        },
-        {
-          "stage": 1,
-          "status": "STAGE1_COMPLETED",
-          "at": "2026-12-17T22:34:43Z",
-          "message": "Stage 1 complete: 2 segments, 1 speaker clusters"
+          "stage": 0,
+          "status": "QUEUED",
+          "at": "2026-12-17T22:35:22Z",
+          "message": "Reset to QUEUED for real T4x2 run"
         }
       ],
       "detected_language": "vi",
