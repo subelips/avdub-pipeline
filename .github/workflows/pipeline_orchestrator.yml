@@ -103,9 +103,11 @@ jobs:
       - name: Install orchestration dependencies
         # kaggle-cli >=2 no longer reads kaggle.json; it needs KAGGLE_API_TOKEN
         # or ~/.kaggle/access_token. Pin the CLI so auth behaviour is stable.
+        # 'six' is imported by kaggle.models.upload_file but not declared by
+        # kaggle 2.x on some versions -> install it explicitly.
         run: |
           python -m pip install --quiet --upgrade pip
-          python -m pip install --quiet requests python-dotenv "kaggle>=2.0,<3"
+          python -m pip install --quiet requests python-dotenv six "kaggle>=2.0,<3"
 
       - name: Configure stage-scoped Kaggle credentials
         id: creds

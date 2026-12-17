@@ -157,7 +157,10 @@ def main() -> None:
         raise SystemExit("KAGGLE_USER is required to build kernel-metadata.json")
     metadata = json.loads((root / folder / "kernel-metadata.json").read_text(encoding="utf-8"))
     metadata["id"] = f"{kaggle_user}/{slug}"
-    metadata["title"] = f"AVDub Stage{args.stage} - {args.job_id}"
+    # kaggle-cli v2 requires ``code_file`` pointing at the notebook and validates
+    # that slugify(title) == slug. Keep the title equal to the slug to satisfy it.
+    metadata["code_file"] = f"{slug}.ipynb"
+    metadata["title"] = slug
     (out / "kernel-metadata.json").write_text(
         json.dumps(metadata, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
