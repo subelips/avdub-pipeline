@@ -1,5 +1,5 @@
 {
-  "_comment": "Seed file for the pipeline-state branch. The live file is edited via the GitHub Contents API by core/github_sync.py. Copy this to a new branch named pipeline-state before the first run.",
+  "_comment": "LIVE state file on branch pipeline-state. Edited by core/github_sync.py via GitHub Contents API.",
   "version": 1,
   "updated_at": "2026-01-01T00:00:00Z",
   "jobs": {
