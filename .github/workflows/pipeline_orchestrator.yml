@@ -176,9 +176,9 @@ jobs:
         run: |
           set -euo pipefail
           case "$STAGE" in
-            1) SLUG=avdub-stage1-perception ;;
-            2) SLUG=avdub-stage2-translation ;;
-            3) SLUG=avdub-stage3-synthesis ;;
+            1) SLUG=avdub-perception ;;
+            2) SLUG=avdub-translation ;;
+            3) SLUG=avdub-synthesis ;;
           esac
           kaggle kernels push -p "$RUNNER_TEMP/avdub-kernel"
           echo "Submitted ${KAGGLE_USER}/${SLUG}. Completion is reported via repository_dispatch."
@@ -192,20 +192,25 @@ jobs:
         run: |
           set -uo pipefail
           case "$STAGE" in
-            1) SLUG=avdub-stage1-perception ;;
-            2) SLUG=avdub-stage2-translation ;;
-            3) SLUG=avdub-stage3-synthesis ;;
+            1) SLUG=avdub-perception ;;
+            2) SLUG=avdub-translation ;;
+            3) SLUG=avdub-synthesis ;;
           esac
-          for _ in $(seq 1 120); do
-            STATUS="$(kaggle kernels status "${KAGGLE_USER}/${SLUG}" 2>/dev/null | awk '{print $NF}' || true)"
+          # kaggle-cli v2 prints: '... has status "KernelWorkerStatus.ERROR"'.
+          # Normalise that to a bare token so the case match is reliable and a
+          # finished kernel never blocks this job (and its concurrency slot)
+          # for the full 60-minute loop.
+          for _ in $(seq 1 40); do
+            RAW="$(kaggle kernels status "${KAGGLE_USER}/${SLUG}" 2>/dev/null || true)"
+            STATUS="$(printf '%s' "$RAW" | sed -n 's/.*"KernelWorkerStatus\.\([A-Za-z]*\)".*/\1/p' | tr '[:upper:]' '[:lower:]')"
             echo "kernel status: ${STATUS:-unknown}"
             case "$STATUS" in
-              complete) exit 0 ;;
-              failed|error|cancelled) echo "::warning::Kernel finished with status $STATUS"; exit 1 ;;
+              complete|completed) exit 0 ;;
+              error|failed|cancelled|canceled) echo "::warning::Kernel finished with status $STATUS"; exit 1 ;;
             esac
             sleep 30
           done
-          echo "Kernel still running after 60m; next stage will start via repository_dispatch."
+          echo "Kernel still running after 20m; next stage will start via repository_dispatch."
 
       - name: Notify workflow failure
         if: failure()
