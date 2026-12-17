@@ -105,8 +105,20 @@ def worker_audio(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any]
     # rejected with "unsupported device". CUDA_VISIBLE_DEVICES already pins this
     # worker to a single physical card, so plain "cuda" is the correct choice.
     whisper = WhisperModel(cfg["whisper_model"], device="cuda", compute_type="float16")
+    # faster-whisper's internal PyAV decoder is version-sensitive: recent
+    # releases call av.open(..., metadata_errors="ignore") which some PyAV
+    # builds reject ("unexpected keyword argument 'metadata_errors'"). Decoding
+    # ourselves into a 16 kHz mono float32 ndarray makes faster-whisper bypass
+    # PyAV entirely — ndarray input goes straight to the feature extractor.
+    raw_audio, raw_sr = sf.read(str(audio_path), dtype="float32", always_2d=True)
+    if raw_audio.shape[1] > 1:
+        raw_audio = raw_audio.mean(axis=1)
+    if raw_sr != 16000:
+        import librosa
+
+        raw_audio = librosa.resample(raw_audio, orig_sr=raw_sr, target_sr=16000)
     seg_iter, info = whisper.transcribe(
-        str(audio_path),
+        raw_audio,
         beam_size=5,
         word_timestamps=True,
         vad_filter=True,
