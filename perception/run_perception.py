@@ -151,11 +151,6 @@ def worker_audio(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any]
     audio_path = Path(cfg["audio_path"])
 
     # ---------- 1. Whisper-large-v3, FP16 -------------------------------- #
-    logger.info("[cuda:0] loading Whisper %s (float16)", cfg["whisper_model"])
-    # ctranslate2 (faster-whisper backend) expects device="cuda"; "cuda:0" is
-    # rejected with "unsupported device". CUDA_VISIBLE_DEVICES already pins this
-    # worker to a single physical card, so plain "cuda" is the correct choice.
-    whisper = WhisperModel(cfg["whisper_model"], device="cuda", compute_type="float16")
     # faster-whisper's internal PyAV decoder is version-sensitive: recent
     # releases call av.open(..., metadata_errors="ignore") which some PyAV
     # builds reject ("unexpected keyword argument 'metadata_errors'"). Decoding
@@ -168,13 +163,28 @@ def worker_audio(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any]
         import librosa
 
         raw_audio = librosa.resample(raw_audio, orig_sr=raw_sr, target_sr=16000)
-    seg_iter, info = whisper.transcribe(
-        raw_audio,
-        beam_size=5,
-        word_timestamps=True,
-        vad_filter=True,
-        vad_parameters={"min_silence_duration_ms": 400},
-    )
+
+    def _transcribe(device: str, compute_type: str):
+        model = WhisperModel(cfg["whisper_model"], device=device, compute_type=compute_type)
+        return model, model.transcribe(
+            raw_audio,
+            beam_size=5,
+            word_timestamps=True,
+            vad_filter=True,
+            vad_parameters={"min_silence_duration_ms": 400},
+        )
+
+    # ctranslate2 expects device="cuda" (not "cuda:0"). CUDA_VISIBLE_DEVICES
+    # already pins this worker to a single physical card. If the CUDA runtime
+    # cannot be resolved (occasional Kaggle loader issue), fall back to CPU int8
+    # so the run still produces output rather than failing the whole job.
+    try:
+        logger.info("[cuda:0] loading Whisper %s (float16)", cfg["whisper_model"])
+        whisper, (seg_iter, info) = _transcribe("cuda", "float16")
+    except Exception as cuda_exc:  # noqa: BLE001 - deliberate graceful fallback
+        logger.warning("[cuda:0] Whisper CUDA init failed (%s); retrying on CPU int8", str(cuda_exc)[:200])
+        empty_cache()
+        whisper, (seg_iter, info) = _transcribe("cpu", "int8")
     segments: List[Dict[str, Any]] = []
     for idx, seg in enumerate(seg_iter):
         segments.append(
