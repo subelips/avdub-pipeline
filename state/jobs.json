@@ -1,7 +1,7 @@
 {
   "_comment": "LIVE state file on branch pipeline-state. Edited by core/github_sync.py via GitHub Contents API.",
   "version": 1,
-  "updated_at": "2026-12-17T22:59:09Z",
+  "updated_at": "2026-12-17T23:00:34Z",
   "jobs": {
     "demo_001": {
       "job_id": "demo_001",
@@ -41,32 +41,20 @@
       "scripts": {
         "stage1_raw": "state/jobs/e2e-perception-001/stage1_raw.json"
       },
-      "status": "FAILED",
-      "updated_at": "2026-12-17T22:59:09Z",
+      "status": "QUEUED",
+      "updated_at": "2026-12-17T23:00:34Z",
       "history": [
         {
           "phase": 0,
           "status": "QUEUED",
-          "at": "2026-12-17T22:56:30Z",
+          "at": "2026-12-17T23:00:34Z",
           "message": "Reset for perception run"
         },
         {
           "phase": 0,
           "status": "QUEUED",
-          "at": "2026-12-17T22:56:30Z",
+          "at": "2026-12-17T23:00:34Z",
           "message": "Reset to QUEUED"
-        },
-        {
-          "phase": 1,
-          "status": "PERCEPTION_RUNNING",
-          "at": "2026-12-17T22:58:03Z",
-          "message": "Perception phase started on 2x T4"
-        },
-        {
-          "phase": 1,
-          "status": "FAILED",
-          "at": "2026-12-17T22:59:09Z",
-          "message": "Perception phase failed"
         }
       ],
       "detected_language": "vi",
