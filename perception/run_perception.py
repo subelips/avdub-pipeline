@@ -55,6 +55,55 @@ def _run(cmd: List[str], *, timeout: int = 3600) -> None:
     subprocess.run([str(c) for c in cmd], check=True, timeout=timeout)
 
 
+def ensure_cuda_runtime() -> None:
+    """Preload CUDA libs so ctranslate2's dlopen('libcublas.so.12') resolves.
+
+    On Kaggle, ctranslate2 (faster-whisper backend) fails with
+    ``Library libcublas.so.12 is not found or cannot be loaded`` even though
+    torch works, because the CUDA libraries shipped with torch / pip nvidia
+    wheels are not on the dynamic loader's search path for the spawned worker.
+    Loading them by absolute path with RTLD_GLOBAL puts them in the process so
+    a later dlopen by soname resolves immediately. Safe no-op if none found.
+    """
+    import ctypes
+    import glob
+
+    search_dirs: List[str] = []
+    try:
+        import torch
+
+        search_dirs.append(str(Path(torch.__file__).parent / "lib"))
+    except Exception:  # pragma: no cover - torch always present in GPU kernel
+        pass
+    search_dirs += [
+        "/usr/local/cuda/lib64",
+        "/usr/lib/x86_64-linux-gnu",
+    ]
+    # pip nvidia wheels scatter the libs across site-packages/nvidia/*
+    try:
+        import site
+
+        for sp in site.getsitepackages():
+            search_dirs += glob.glob(str(Path(sp) / "nvidia" / "*" / "lib"))
+    except Exception:  # pragma: no cover
+        pass
+
+    sonames = ("libcublas.so.12", "libcublasLt.so.12", "libcudnn.so.9", "libcudnn.so.8")
+    loaded: List[str] = []
+    for d in search_dirs:
+        for so in sonames:
+            for path in sorted(glob.glob(str(Path(d) / so + "*"))):
+                if path in loaded:
+                    continue
+                try:
+                    ctypes.CDLL(path, mode=ctypes.RTLD_GLOBAL)
+                    loaded.append(path)
+                except OSError:
+                    continue
+    if loaded:
+        logger.info("[cuda] preloaded %d CUDA libs for ctranslate2", len(loaded))
+
+
 def _extract_audio(video: Path, out_wav: Path) -> Path:
     """Decode the source video to a clean stereo PCM WAV with ffmpeg (CPU)."""
     if not shutil.which("ffmpeg"):
@@ -94,6 +143,8 @@ def _parse_json_loose(text: str) -> Dict[str, Any]:
 def worker_audio(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any]]:
     import numpy as np
     import torch
+
+    ensure_cuda_runtime()
     from faster_whisper import WhisperModel
 
     work = Path(cfg["work_dir"])
