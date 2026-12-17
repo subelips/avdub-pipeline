@@ -213,17 +213,21 @@ def worker_audio(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any]
     stem_dir = work / "stems"
     stem_dir.mkdir(parents=True, exist_ok=True)
     logger.info("[cuda:0] running Demucs %s", cfg["demucs_model"])
-    _run(
-        [
-            sys.executable, "-m", "demucs",
-            "--two-stems=vocals",
-            "-n", cfg["demucs_model"],
-            "-d", "cuda:0",
-            "-o", stem_dir,
-            audio_path,
-        ],
-        timeout=7200,
-    )
+    demucs_cmd = [
+        sys.executable, "-m", "demucs",
+        "--two-stems=vocals",
+        "-n", cfg["demucs_model"],
+        "-d", "cuda:0",
+        "-o", stem_dir,
+        audio_path,
+    ]
+    try:
+        _run(demucs_cmd, timeout=7200)
+    except subprocess.CalledProcessError as gpu_exc:  # graceful CPU fallback
+        logger.warning("[cuda:0] Demucs GPU run failed (%s); retrying on CPU", str(gpu_exc)[:200])
+        shutil.rmtree(stem_dir / cfg["demucs_model"], ignore_errors=True)
+        demucs_cmd[demucs_cmd.index("-d") + 1] = "cpu"
+        _run(demucs_cmd, timeout=7200)
     model_stem_dir = stem_dir / cfg["demucs_model"] / audio_path.stem
     vocals_src = model_stem_dir / "vocals.wav"
     no_vocals_src = model_stem_dir / "no_vocals.wav"
