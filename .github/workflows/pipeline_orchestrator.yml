@@ -143,6 +143,7 @@ jobs:
           STATE_BRANCH: pipeline-state
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
           PERCEPTION_KAGGLE_USER: ${{ secrets.PERCEPTION_KAGGLE_USER }}
           PERCEPTION_KAGGLE_KEY: ${{ secrets.PERCEPTION_KAGGLE_KEY }}
           TRANSLATION_KAGGLE_USER: ${{ secrets.TRANSLATION_KAGGLE_USER }}

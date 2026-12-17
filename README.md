@@ -75,6 +75,7 @@ FFmpeg chạy trên CPU (đa luồng): `atempo` bị **kẹp trong [0.85, 1.25]*
 | `TRANSLATION_KAGGLE_USER` / `TRANSLATION_KAGGLE_KEY` | Stage 2 |
 | `SYNTHESIS_KAGGLE_USER` / `SYNTHESIS_KAGGLE_KEY` | Stage 3 |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | Mọi thông báo |
+| `HF_TOKEN` *(tuỳ chọn)* | Tải model HuggingFace bị gated (được inject vào kernel) |
 
    Mỗi kernel **chỉ đọc đúng cặp credential của stage mình** (`Settings.require_stage_credentials()`), dù cả 6 biến đều có mặt.
 
