@@ -4,7 +4,7 @@
 # Pin transformers to 4.x: 5.x removed AutoModelForVision2Seq and changed the
 # Qwen2-VL processor API that this kernel relies on.
 faster-whisper>=1.0.3,<2
-demucs>=4.4.0,<5
+demucs>=4.1.0,<5
 datasets[audio]>=2.18,<4
 soundfile>=0.12
 librosa>=0.10
