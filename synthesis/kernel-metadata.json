@@ -1,5 +1,5 @@
 {
-  "id": "${KAGGLE_USER}/dubflow-synthesis",
+  "id": "${KAGGLE_USER}/synthesis",
   "title": "AVDub Phase3 - Neural Voice Cloning & Video Muxing",
   "language": "python",
   "kernel_type": "notebook",

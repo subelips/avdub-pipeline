@@ -1,5 +1,5 @@
 {
-  "id": "${KAGGLE_USER}/dubflow-perception",
+  "id": "${KAGGLE_USER}/perception",
   "title": "AVDub Phase1 - Multimodal Perception & Audio Separation",
   "language": "python",
   "kernel_type": "notebook",

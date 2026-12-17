@@ -25,9 +25,9 @@ from typing import Dict, List, Tuple
 # since repeated numbered kernel pushes can look like automation abuse to
 # Kaggle's guardrails. Internal phase ids 1/2/3 remain in Python/GitHub only.
 PHASES: Dict[int, tuple[str, str, str]] = {
-    1: ("perception", "run_perception.py", "dubflow-perception"),
-    2: ("translation", "run_translation.py", "dubflow-translation"),
-    3: ("synthesis", "run_synthesis.py", "dubflow-synthesis"),
+    1: ("perception", "run_perception.py", "perception"),
+    2: ("translation", "run_translation.py", "translation"),
+    3: ("synthesis", "run_synthesis.py", "synthesis"),
 }
 
 SHARED_ENV_KEYS: List[str] = [
