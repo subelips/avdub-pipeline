@@ -46,6 +46,59 @@ from core.utils import empty_cache, logger, run_on_gpus, utcnow_iso
 
 PHASE = 1
 
+# Standalone PaddleOCR program run in its own subprocess. Kaggle's Python 3.13
+# ``paddlepaddle`` wheel is CPU-only; initialising it with ``device="gpu:0"``
+# segfaults (native crash with no Python traceback). Running OCR in an isolated
+# subprocess on CPU contains any such crash and keeps the visual worker alive.
+_OCR_CHILD_CODE = r'''
+import sys, json
+import cv2
+try:
+    from paddleocr import PaddleOCR
+    try:
+        ocr = PaddleOCR(lang="en", device="cpu")
+    except Exception:
+        ocr = PaddleOCR(lang="en", use_gpu=False)
+except Exception:
+    ocr = None  # OCR unavailable -> emit empty timeline, do not crash
+
+video, out, interval = sys.argv[1], sys.argv[2], float(sys.argv[3])
+timeline = []
+if ocr is not None:
+    cap = cv2.VideoCapture(video)
+    fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
+    total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+    dur = total / fps if fps else 0.0
+    t = 0.0
+    while t < dur:
+        cap.set(cv2.CAP_PROP_POS_MSEC, t * 1000)
+        ok, frame = cap.read()
+        if ok:
+            try:
+                res = ocr.predict(frame) if hasattr(ocr, "predict") else ocr.ocr(frame, cls=True)
+            except Exception:
+                res = None
+            texts = []
+            for it in (res or []):
+                if isinstance(it, dict):
+                    texts += [str(x).strip() for x in (it.get("rec_texts") or []) if str(x).strip()]
+                else:
+                    for line in (it or []):
+                        try:
+                            tx = line[1][0] if isinstance(line[1], (list, tuple)) else line[1]
+                        except Exception:
+                            continue
+                        if str(tx).strip():
+                            texts.append(str(tx).strip())
+            if texts:
+                joined = " | ".join(dict.fromkeys(texts))
+                if not timeline or timeline[-1]["text"] != joined:
+                    timeline.append({"time": round(t, 2), "text": joined[:400]})
+        t += interval
+    cap.release()
+json.dump(timeline, open(out, "w"))
+'''
+
 
 # =========================================================================== #
 # Helpers (parent process)
@@ -386,55 +439,24 @@ def worker_visual(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any
         return cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
 
     # ---------- 1. PaddleOCR on sampled frames ---------------------------- #
-    # PaddleOCR 3.x removed ``show_log`` and renamed ``ocr()`` to ``predict()``;
-    # its result format also changed from [[box, (text, score)]] to
-    # [{"rec_texts": [...], "rec_scores": [...]}]. Support both generations.
-    from paddleocr import PaddleOCR
-
-    # PaddleOCR 3.x hides ``device`` behind **kwargs (inspect.signature misses
-    # it) and rejects the legacy ``use_gpu`` / ``show_log`` flags. Construct
-    # with the 3.x form first, fall back to 2.x only if that fails. This worker
-    # sees one card via CUDA_VISIBLE_DEVICES, so GPU index 0 is correct.
-    try:
-        ocr = PaddleOCR(lang=cfg["ocr_lang"], device="gpu:0")
-    except (TypeError, ValueError):
-        ocr = PaddleOCR(lang=cfg["ocr_lang"], use_gpu=True, gpu_id=0, show_log=False)
-    logger.info("[cuda:1] PaddleOCR initialised (lang=%s)", cfg["ocr_lang"])
-
-    def extract_texts(result: Any) -> List[str]:
-        texts: List[str] = []
-        if not result:
-            return texts
-        for item in result:
-            if isinstance(item, dict):                        # 3.x
-                for val in item.get("rec_texts", []) or []:
-                    if val and str(val).strip():
-                        texts.append(str(val).strip())
-            else:                                             # 2.x
-                for line in item or []:
-                    try:
-                        txt = line[1][0] if isinstance(line[1], (list, tuple)) else line[1]
-                    except (IndexError, TypeError):
-                        continue
-                    if txt and str(txt).strip():
-                        texts.append(str(txt).strip())
-        return texts
-
+    # Run OCR in an isolated CPU subprocess. Kaggle's py3.13 paddlepaddle wheel
+    # is CPU-only and segfaults when asked for gpu:0, which killed the whole
+    # visual worker. The subprocess contains any native crash; on failure we
+    # simply emit an empty OCR timeline and continue with VLM analysis.
     ocr_timeline: List[Dict[str, Any]] = []
-    ts = 0.0
-    while ts < duration:
-        frame = frame_at(ts)
-        if frame is not None:
-            try:
-                result = ocr.predict(frame) if hasattr(ocr, "predict") else ocr.ocr(frame, cls=True)
-            except TypeError:
-                result = ocr.ocr(frame)
-            texts = extract_texts(result)
-            if texts:
-                joined = " | ".join(dict.fromkeys(texts))
-                if not ocr_timeline or ocr_timeline[-1]["text"] != joined:
-                    ocr_timeline.append({"time": round(ts, 2), "text": joined[:400]})
-        ts += ocr_interval
+    ocr_out = work / "ocr_timeline.json"
+    try:
+        _run(
+            [
+                sys.executable, "-c", _OCR_CHILD_CODE,
+                video_path, str(ocr_out), str(ocr_interval),
+            ],
+            timeout=1800,
+        )
+        if ocr_out.is_file():
+            ocr_timeline = json.loads(ocr_out.read_text(encoding="utf-8"))
+    except Exception as ocr_exc:  # noqa: BLE001 - OCR is best-effort
+        logger.warning("[cuda:1] OCR skipped (%s); continuing without hardsub text", str(ocr_exc)[:200])
     logger.info("[cuda:1] OCR collected %d unique frame texts", len(ocr_timeline))
 
     # ---------- 2. Qwen-VL 4B scene / character analysis ------------------ #
@@ -453,77 +475,82 @@ def worker_visual(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any
             ]
             return images, None
 
-    logger.info("[cuda:1] loading VLM %s (fp16)", cfg["vlm_model"])
-    processor = AutoProcessor.from_pretrained(
-        cfg["vlm_model"], min_pixels=256 * 28 * 28, max_pixels=768 * 28 * 28
-    )
-    # transformers renamed Qwen2-VL's auto class across versions. Try each
-    # known loader so a pin bump does not break the kernel at runtime.
-    vlm = None
-    loader_errors: List[str] = []
-    for loader_name in ("AutoModelForImageTextToText", "AutoModelForVision2Seq"):
-        loader_cls = getattr(transformers, loader_name, None)
-        if loader_cls is None:
-            continue
-        try:
-            vlm = loader_cls.from_pretrained(
-                cfg["vlm_model"], torch_dtype=torch.float16, device_map={"": "cuda:0"}
-            )
-            logger.info("[cuda:1] VLM loaded via %s", loader_name)
-            break
-        except Exception as exc:  # noqa: BLE001 - try next loader
-            loader_errors.append(f"{loader_name}: {type(exc).__name__}: {exc}")
-    if vlm is None:
-        raise RuntimeError("Cannot load VLM with any known loader: " + " | ".join(loader_errors))
-    vlm = vlm.eval()
-
-    prompt = (
-        "Analyze this frame from a film at timestamp {ts:.1f}s. "
-        "Return ONLY a JSON object with this schema: "
-        '{{"scene":"short scene description","speakers":['
-        '{{"description":"appearance, clothing, hair", "gender":"male|female|unknown", '
-        '"age_range":"child|teen|young adult|adult|senior", "emotion":"neutral|happy|sad|angry|fearful", '
-        '"action":"what the character is doing"}}]}}. '
-        "Describe on-screen characters that could be speaking. Be concise."
-    )
     visual_timeline: List[Dict[str, Any]] = []
-    sample_step = max(vlm_interval, duration / max_frames if duration else vlm_interval)
-    ts = 0.0
-    while ts < duration and len(visual_timeline) < max_frames:
-        frame = frame_at(ts)
-        if frame is not None:
-            image = Image.fromarray(frame)
-            messages = [
-                {
-                    "role": "user",
-                    "content": [
-                        {"type": "image", "image": image},
-                        {"type": "text", "text": prompt.format(ts=ts)},
-                    ],
-                }
-            ]
-            text = processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-            images, videos = process_vision_info(messages)
-            inputs = processor(
-                text=[text], images=images, videos=videos, padding=True, return_tensors="pt"
-            ).to("cuda:0")
-            with torch.inference_mode():
-                generated = vlm.generate(**inputs, max_new_tokens=220, do_sample=False)
-            decoded = processor.batch_decode(
-                generated[:, inputs["input_ids"].shape[1] :], skip_special_tokens=True
-            )[0]
-            parsed = _parse_json_loose(decoded)
-            visual_timeline.append(
-                {
-                    "time": round(ts, 2),
-                    "scene": str(parsed.get("scene", ""))[:300],
-                    "speakers": parsed.get("speakers", [])[:4],
-                }
-            )
-        ts += sample_step
-    cap.release()
-    del vlm, processor
-    empty_cache()
+    vlm = None
+    processor = None
+    try:
+        logger.info("[cuda:1] loading VLM %s (fp16)", cfg["vlm_model"])
+        processor = AutoProcessor.from_pretrained(
+            cfg["vlm_model"], min_pixels=256 * 28 * 28, max_pixels=768 * 28 * 28
+        )
+        # transformers renamed Qwen2-VL's auto class across versions. Try each
+        # known loader so a pin bump does not break the kernel at runtime.
+        loader_errors: List[str] = []
+        for loader_name in ("AutoModelForImageTextToText", "AutoModelForVision2Seq"):
+            loader_cls = getattr(transformers, loader_name, None)
+            if loader_cls is None:
+                continue
+            try:
+                vlm = loader_cls.from_pretrained(
+                    cfg["vlm_model"], torch_dtype=torch.float16, device_map={"": "cuda:0"}
+                )
+                logger.info("[cuda:1] VLM loaded via %s", loader_name)
+                break
+            except Exception as exc:  # noqa: BLE001 - try next loader
+                loader_errors.append(f"{loader_name}: {type(exc).__name__}: {exc}")
+        if vlm is None:
+            raise RuntimeError("Cannot load VLM with any known loader: " + " | ".join(loader_errors))
+        vlm = vlm.eval()
+
+        prompt = (
+            "Analyze this frame from a film at timestamp {ts:.1f}s. "
+            "Return ONLY a JSON object with this schema: "
+            '{{"scene":"short scene description","speakers":['
+            '{{"description":"appearance, clothing, hair", "gender":"male|female|unknown", '
+            '"age_range":"child|teen|young adult|adult|senior", "emotion":"neutral|happy|sad|angry|fearful", '
+            '"action":"what the character is doing"}}]}}. '
+            "Describe on-screen characters that could be speaking. Be concise."
+        )
+        sample_step = max(vlm_interval, duration / max_frames if duration else vlm_interval)
+        ts = 0.0
+        while ts < duration and len(visual_timeline) < max_frames:
+            frame = frame_at(ts)
+            if frame is not None:
+                image = Image.fromarray(frame)
+                messages = [
+                    {
+                        "role": "user",
+                        "content": [
+                            {"type": "image", "image": image},
+                            {"type": "text", "text": prompt.format(ts=ts)},
+                        ],
+                    }
+                ]
+                text = processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+                images, videos = process_vision_info(messages)
+                inputs = processor(
+                    text=[text], images=images, videos=videos, padding=True, return_tensors="pt"
+                ).to("cuda:0")
+                with torch.inference_mode():
+                    generated = vlm.generate(**inputs, max_new_tokens=220, do_sample=False)
+                decoded = processor.batch_decode(
+                    generated[:, inputs["input_ids"].shape[1] :], skip_special_tokens=True
+                )[0]
+                parsed = _parse_json_loose(decoded)
+                visual_timeline.append(
+                    {
+                        "time": round(ts, 2),
+                        "scene": str(parsed.get("scene", ""))[:300],
+                        "speakers": parsed.get("speakers", [])[:4],
+                    }
+                )
+            ts += sample_step
+    except Exception as vlm_exc:  # noqa: BLE001 - VLM is best-effort context
+        logger.warning("[cuda:1] VLM analysis skipped (%s); continuing without scene context", str(vlm_exc)[:200])
+    finally:
+        cap.release()
+        del vlm, processor
+        empty_cache()
     logger.info("[cuda:1] VLM analysed %d frames", len(visual_timeline))
 
     return [
