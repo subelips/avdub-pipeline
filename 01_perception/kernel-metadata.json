@@ -1,0 +1,13 @@
+{
+  "id": "${KAGGLE_USER}/avdub-stage1-perception",
+  "title": "AVDub Stage1 - Multimodal Perception & Audio Separation",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "gpu_model": "nvidiaT4x2",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}

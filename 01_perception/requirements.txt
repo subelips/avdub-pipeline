@@ -1,0 +1,15 @@
+# Stage 1 - Perception & source separation
+faster-whisper>=1.0.3
+demucs>=4.4.0
+datasets[audio]>=2.18
+soundfile>=0.12
+librosa>=0.10
+scikit-learn>=1.4
+opencv-python-headless>=4.9
+pillow>=10.2
+paddlepaddle-gpu>=2.5
+paddleocr>=2.7
+transformers>=4.45
+accelerate>=0.34
+sentencepiece>=0.2
+qwen-vl-utils>=0.0.8

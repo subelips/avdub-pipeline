@@ -1,0 +1,28 @@
+{
+  "_comment": "Seed file for the pipeline-state branch. The live file is edited via the GitHub Contents API by core/github_sync.py. Copy this to a new branch named pipeline-state before the first run.",
+  "version": 1,
+  "updated_at": "2026-01-01T00:00:00Z",
+  "jobs": {
+    "demo_001": {
+      "job_id": "demo_001",
+      "status": "QUEUED",
+      "source_video_asset": "source.mp4",
+      "target_language": "vi",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "release_tag": "job-demo_001",
+      "artifacts": {
+        "source": "source.mp4"
+      },
+      "scripts": {},
+      "history": [
+        {
+          "stage": 0,
+          "status": "QUEUED",
+          "at": "2026-01-01T00:00:00Z",
+          "message": "Job seeded by operator"
+        }
+      ]
+    }
+  }
+}
