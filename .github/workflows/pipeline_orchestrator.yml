@@ -101,7 +101,11 @@ jobs:
           python-version: '3.11'
 
       - name: Install orchestration dependencies
-        run: python -m pip install --quiet --upgrade pip && python -m pip install --quiet requests python-dotenv kaggle
+        # kaggle-cli >=2 no longer reads kaggle.json; it needs KAGGLE_API_TOKEN
+        # or ~/.kaggle/access_token. Pin the CLI so auth behaviour is stable.
+        run: |
+          python -m pip install --quiet --upgrade pip
+          python -m pip install --quiet requests python-dotenv "kaggle>=2.0,<3"
 
       - name: Configure stage-scoped Kaggle credentials
         id: creds
@@ -127,10 +131,16 @@ jobs:
             exit 1
           fi
           mkdir -p "$HOME/.kaggle"
+          # kaggle-cli v2 authenticates via a raw API token (Bearer), NOT the
+          # legacy {"username","key"} kaggle.json. Write both: access_token is
+          # what v2 reads; kaggle.json keeps v1 compatibility if ever pinned.
+          printf '%s' "$K" > "$HOME/.kaggle/access_token"
+          chmod 600 "$HOME/.kaggle/access_token"
           printf '{"username":"%s","key":"%s"}' "$U" "$K" > "$HOME/.kaggle/kaggle.json"
           chmod 600 "$HOME/.kaggle/kaggle.json"
+          echo "::add-mask::$K"
           echo "kaggle_user=$U" >> "$GITHUB_OUTPUT"
-          echo "Loaded isolated Kaggle credentials for stage $STAGE"
+          echo "Loaded isolated Kaggle credentials for stage $STAGE (cli v2 token file)"
 
       - name: Build Kaggle kernel
         env:

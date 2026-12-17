@@ -306,16 +306,40 @@ def worker_visual(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any
         return cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
 
     # ---------- 1. PaddleOCR on sampled frames ---------------------------- #
+    # PaddleOCR 3.x removed ``show_log`` and renamed ``ocr()`` to ``predict()``;
+    # its result format also changed from [[box, (text, score)]] to
+    # [{"rec_texts": [...], "rec_scores": [...]}]. Support both generations.
     from paddleocr import PaddleOCR
 
-    signature = inspect.signature(PaddleOCR.__init__)
-    ocr_kwargs: Dict[str, Any] = {"lang": cfg["ocr_lang"], "show_log": False}
-    if "device" in signature.parameters:  # PaddleOCR >= 3.x
+    sig = inspect.signature(PaddleOCR.__init__).parameters
+    ocr_kwargs: Dict[str, Any] = {"lang": cfg["ocr_lang"]}
+    if "device" in sig:                       # PaddleOCR >= 3.x
         ocr_kwargs["device"] = "gpu:0"
-    else:  # PaddleOCR 2.x
+    else:                                     # PaddleOCR 2.x
         ocr_kwargs.update({"use_gpu": True, "gpu_id": 0})
+    if "show_log" in sig:                     # only exists in 2.x
+        ocr_kwargs["show_log"] = False
     ocr = PaddleOCR(**ocr_kwargs)
     logger.info("[cuda:1] PaddleOCR initialised (lang=%s)", cfg["ocr_lang"])
+
+    def extract_texts(result: Any) -> List[str]:
+        texts: List[str] = []
+        if not result:
+            return texts
+        for item in result:
+            if isinstance(item, dict):                        # 3.x
+                for val in item.get("rec_texts", []) or []:
+                    if val and str(val).strip():
+                        texts.append(str(val).strip())
+            else:                                             # 2.x
+                for line in item or []:
+                    try:
+                        txt = line[1][0] if isinstance(line[1], (list, tuple)) else line[1]
+                    except (IndexError, TypeError):
+                        continue
+                    if txt and str(txt).strip():
+                        texts.append(str(txt).strip())
+        return texts
 
     ocr_timeline: List[Dict[str, Any]] = []
     ts = 0.0
@@ -323,18 +347,10 @@ def worker_visual(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any
         frame = frame_at(ts)
         if frame is not None:
             try:
-                result = ocr.ocr(frame, cls=True)
+                result = ocr.predict(frame) if hasattr(ocr, "predict") else ocr.ocr(frame, cls=True)
             except TypeError:
                 result = ocr.ocr(frame)
-            texts: List[str] = []
-            for block in result or []:
-                for line in block or []:
-                    try:
-                        txt = line[1][0]
-                    except (IndexError, TypeError):
-                        continue
-                    if txt and txt.strip():
-                        texts.append(txt.strip())
+            texts = extract_texts(result)
             if texts:
                 joined = " | ".join(dict.fromkeys(texts))
                 if not ocr_timeline or ocr_timeline[-1]["text"] != joined:
@@ -343,7 +359,8 @@ def worker_visual(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any
     logger.info("[cuda:1] OCR collected %d unique frame texts", len(ocr_timeline))
 
     # ---------- 2. Qwen-VL 4B scene / character analysis ------------------ #
-    from transformers import AutoModelForVision2Seq, AutoProcessor
+    import transformers
+    from transformers import AutoProcessor
 
     try:
         from qwen_vl_utils import process_vision_info
@@ -361,9 +378,25 @@ def worker_visual(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any
     processor = AutoProcessor.from_pretrained(
         cfg["vlm_model"], min_pixels=256 * 28 * 28, max_pixels=768 * 28 * 28
     )
-    vlm = AutoModelForVision2Seq.from_pretrained(
-        cfg["vlm_model"], torch_dtype=torch.float16, device_map={"": "cuda:0"}
-    ).eval()
+    # transformers renamed Qwen2-VL's auto class across versions. Try each
+    # known loader so a pin bump does not break the kernel at runtime.
+    vlm = None
+    loader_errors: List[str] = []
+    for loader_name in ("AutoModelForImageTextToText", "AutoModelForVision2Seq"):
+        loader_cls = getattr(transformers, loader_name, None)
+        if loader_cls is None:
+            continue
+        try:
+            vlm = loader_cls.from_pretrained(
+                cfg["vlm_model"], torch_dtype=torch.float16, device_map={"": "cuda:0"}
+            )
+            logger.info("[cuda:1] VLM loaded via %s", loader_name)
+            break
+        except Exception as exc:  # noqa: BLE001 - try next loader
+            loader_errors.append(f"{loader_name}: {type(exc).__name__}: {exc}")
+    if vlm is None:
+        raise RuntimeError("Cannot load VLM with any known loader: " + " | ".join(loader_errors))
+    vlm = vlm.eval()
 
     prompt = (
         "Analyze this frame from a film at timestamp {ts:.1f}s. "
