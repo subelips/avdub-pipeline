@@ -1,4 +1,4 @@
-"""Utility helpers shared by all three stage kernels.
+"""Utility helpers shared by all three phase kernels.
 
 Contains: logging, generic retry, CUDA cache hygiene, and a spawn-based
 multi-GPU fan-out helper.  The fan-out helper remaps each worker's visible GPU
@@ -175,7 +175,7 @@ def run_on_gpus(
 
     ``func_name`` may be a single name (all GPUs run the same worker) or a dict
     mapping physical GPU ids to different worker names, e.g.
-    ``{0: "worker_audio", 1: "worker_visual"}`` - that is how Stage 1 keeps the
+    ``{0: "worker_audio", 1: "worker_visual"}`` - that is how Perception phase keeps the
     perception models on separate cards.
 
     ``tasks`` are distributed round-robin, so with two GPUs an even index lands

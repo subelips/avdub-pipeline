@@ -2,6 +2,10 @@
 
 Every credential is read from the environment (a ``.env`` file locally, Repository
 Secrets / injected kernel runtime env on CI).  Nothing sensitive is hard-coded here.
+
+Naming: the workflow steps are called *phases* (perception / translation /
+synthesis). An integer ``phase`` (0/1/2/3) is kept internally only for
+ordering comparisons; no sequence number ever appears in a user-visible name.
 """
 from __future__ import annotations
 
@@ -18,25 +22,25 @@ except ImportError:  # pragma: no cover
 
 
 # --------------------------------------------------------------------------- #
-# Event / status vocabulary shared by all stages and the orchestrator
+# Event / status vocabulary shared by all phases and the orchestrator
 # --------------------------------------------------------------------------- #
-STAGE_NAMES: Dict[int, str] = {
-    1: "01_perception",
-    2: "02_translation",
-    3: "03_synthesis",
+PHASE_NAMES: Dict[int, str] = {
+    1: "perception",
+    2: "translation",
+    3: "synthesis",
 }
 
-STAGE_LABELS: Dict[int, str] = {
+PHASE_LABELS: Dict[int, str] = {
     1: "Multimodal Perception & Audio Separation",
     2: "Context-Aware Diarization & Localization",
     3: "Neural Voice Cloning & Video Muxing",
 }
 
-# repository_dispatch event_type emitted by each stage on success
-DISPATCH_EVENTS: Dict[int, str] = {
-    1: "stage1_completed",
-    2: "stage2_completed",
-    3: "pipeline_completed",
+# repository_dispatch event_type emitted by each phase on success
+DONE_EVENTS: Dict[int, str] = {
+    1: "perception_done",
+    2: "translation_done",
+    3: "synthesis_done",
 }
 
 # repository_dispatch event_type emitted on unrecoverable failure
@@ -44,11 +48,11 @@ FAILURE_EVENT = "pipeline_failed"
 
 # Job status values written to state/jobs.json
 STATUS_QUEUED = "QUEUED"
-STATUS_STAGE1_RUNNING = "STAGE1_RUNNING"
-STATUS_STAGE1_COMPLETED = "STAGE1_COMPLETED"
-STATUS_STAGE2_RUNNING = "STAGE2_RUNNING"
-STATUS_STAGE2_COMPLETED = "STAGE2_COMPLETED"
-STATUS_STAGE3_RUNNING = "STAGE3_RUNNING"
+STATUS_PERCEPTION_RUNNING = "PERCEPTION_RUNNING"
+STATUS_PERCEPTION_COMPLETED = "PERCEPTION_COMPLETED"
+STATUS_TRANSLATION_RUNNING = "TRANSLATION_RUNNING"
+STATUS_TRANSLATION_COMPLETED = "TRANSLATION_COMPLETED"
+STATUS_SYNTHESIS_RUNNING = "SYNTHESIS_RUNNING"
 STATUS_COMPLETED = "COMPLETED"
 STATUS_FAILED = "FAILED"
 
@@ -115,11 +119,11 @@ class Settings:
     max_retries: int = 5
 
     gpus: tuple = DEFAULT_GPUS
-    stage: Optional[int] = None
+    phase: Optional[int] = None
 
     # ------------------------------------------------------------------ #
     @classmethod
-    def from_env(cls, stage: Optional[int] = None, dotenv_path: Optional[str] = None) -> "Settings":
+    def from_env(cls, phase: Optional[int] = None, dotenv_path: Optional[str] = None) -> "Settings":
         """Build settings, optionally loading a local ``.env`` first."""
         load_dotenv(dotenv_path or os.environ.get("AVDUB_DOTENV", ".env"), override=False)
         return cls(
@@ -151,7 +155,7 @@ class Settings:
             api_timeout=_env_int("GITHUB_API_TIMEOUT", 60),
             max_retries=_env_int("GITHUB_MAX_RETRIES", 5),
             gpus=tuple(int(g) for g in str(_env("GPU_IDS", "0,1")).split(",") if g.strip()),
-            stage=stage,
+            phase=phase,
         )
 
     # ------------------------------------------------------------------ #
@@ -169,7 +173,7 @@ class Settings:
             raise ValueError("job_id is not set (pass --job-id or set JOB_ID)")
         return f"{self.release_tag_prefix}{jid}"
 
-    def state_script_path(self, job_id: Optional[str] = None, filename: str = "stage1_raw.json") -> str:
+    def state_script_path(self, job_id: Optional[str] = None, filename: str = "perception_raw.json") -> str:
         jid = job_id or self.job_id
         if not jid:
             raise ValueError("job_id is not set")
@@ -180,20 +184,21 @@ class Settings:
             raise ValueError("JOB_ID environment variable is required")
         return self.job_id
 
-    def require_stage_credentials(self) -> tuple[str, str]:
-        """Return the (user, key) pair for the *active* stage only.
+    def require_phase_credentials(self) -> tuple[str, str]:
+        """Return the (user, key) pair for the *active* phase only.
 
-        Keeps the three credential sets isolated so that a Stage-2 kernel can never
-        accidentally use Stage-1 credentials, even if all six vars are present.
+        Keeps the three credential sets isolated so that the translation kernel
+        can never accidentally use perception credentials, even if all six vars
+        are present.
         """
         mapping = {
             1: ("PERCEPTION_KAGGLE_USER", "PERCEPTION_KAGGLE_KEY"),
             2: ("TRANSLATION_KAGGLE_USER", "TRANSLATION_KAGGLE_KEY"),
             3: ("SYNTHESIS_KAGGLE_USER", "SYNTHESIS_KAGGLE_KEY"),
         }
-        if self.stage not in mapping:
-            raise ValueError("settings.stage must be 1, 2 or 3 to read stage credentials")
-        u_var, k_var = mapping[self.stage]
+        if self.phase not in mapping:
+            raise ValueError("settings.phase must be 1, 2 or 3 to read phase credentials")
+        u_var, k_var = mapping[self.phase]
         return (
             str(_env(u_var, required=True)),
             str(_env(k_var, required=True)),

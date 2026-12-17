@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""STAGE 2 - Context-Aware Diarization & Localization.
+"""PHASE 2 - Context-Aware Diarization & Localization.
 
-Inputs : stage1_raw.json (pipeline-state) + release artifacts metadata.
+Inputs : perception_raw.json (pipeline-state) + release artifacts metadata.
 GPUs   : two Qwen-VL 4B workers, one per T4 (even indices -> cuda:0, odd -> cuda:1).
 
 Responsibilities
-  1. Build a GLOBAL speaker registry by reconciling Stage-1 audio clusters with
+  1. Build a GLOBAL speaker registry by reconciling Phase-1 audio clusters with
      the visual descriptions produced by Qwen-VL, so a speaker keeps the same
      ID for the entire episode.
   2. Correct ASR errors against OCR hardsub evidence.
   3. Translate to natural Vietnamese with correct xưng hô, emotion tags and an
      isochronous character budget (<= 220 chars and ~duration * chars/sec).
 
-Output : state/jobs/<job>/stage2_dub_script.json + repository_dispatch stage2.
+Output : state/jobs/<job>/dub_script.json + repository_dispatch translation.
 """
 from __future__ import annotations
 
@@ -27,18 +27,18 @@ from typing import Any, Dict, List
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from core.config import (
-    DISPATCH_EVENTS,
+    DONE_EVENTS,
     FAILURE_EVENT,
     STATUS_FAILED,
-    STATUS_STAGE2_COMPLETED,
-    STATUS_STAGE2_RUNNING,
+    STATUS_TRANSLATION_COMPLETED,
+    STATUS_TRANSLATION_RUNNING,
     Settings,
 )
 from core.github_sync import GitHubClient
 from core.telegram_notifier import TelegramNotifier
 from core.utils import empty_cache, logger, run_on_gpus, utcnow_iso
 
-STAGE = 2
+PHASE = 2
 
 
 def _parse_json_loose(text: str) -> Any:
@@ -65,10 +65,10 @@ def _truncate_words(text: str, limit: int) -> str:
 # =========================================================================== #
 # Global speaker registry (parent, CPU only)
 # =========================================================================== #
-def build_speaker_registry(stage1: Dict[str, Any]) -> List[Dict[str, Any]]:
+def build_speaker_registry(perception: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Reconcile audio clusters with visual descriptions into canonical IDs."""
-    clusters = stage1.get("speaker_clusters") or []
-    segments = stage1.get("segments") or []
+    clusters = perception.get("speaker_clusters") or []
+    segments = perception.get("segments") or []
     if not clusters:
         return []
 
@@ -210,7 +210,7 @@ def worker_translate(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, 
             f"OCR hint: {' / '.join(ocr) if ocr else '(none)'}\n"
             f"Scene: {visual.get('scene','(unknown)')}\n"
             f"On-screen people: {json.dumps(visual.get('speakers', []), ensure_ascii=False)[:600]}\n"
-            f"Stage-1 speaker hint: {seg.get('speaker_cluster_hint','S0')}\n"
+            f"Phase-1 speaker hint: {seg.get('speaker_cluster_hint','S0')}\n"
             f"Previous line index: {prev}\n"
             f"max_chars = {max_chars}\n"
             "Return the JSON array now."
@@ -299,26 +299,26 @@ def worker_translate(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, 
 def run(job_id: str, settings: Settings) -> None:
     gh = GitHubClient(settings)
     tg = TelegramNotifier.from_settings(settings)
-    work = settings.work_dir / job_id / "stage2"
+    work = settings.work_dir / job_id / "translation"
     work.mkdir(parents=True, exist_ok=True)
 
     gh.update_job(
-        job_id, {}, stage=STAGE, status=STATUS_STAGE2_RUNNING,
-        message="Stage 2 diarization + localization started",
+        job_id, {}, phase=PHASE, status=STATUS_TRANSLATION_RUNNING,
+        message="Translation phase diarization + localization started",
     )
-    tg.stage_started(STAGE, job_id, "Qwen-VL 4B on both T4s | isochronous VI translation")
+    tg.phase_started(PHASE, job_id, "Qwen-VL 4B on both T4s | isochronous VI translation")
 
     try:
-        stage1_path = settings.state_script_path(job_id, "stage1_raw.json")
-        stage1 = gh.read_json(stage1_path)
-        if not stage1:
-            raise FileNotFoundError(f"Missing upstream script {stage1_path}")
+        perception_path = settings.state_script_path(job_id, "perception_raw.json")
+        perception = gh.read_json(perception_path)
+        if not perception:
+            raise FileNotFoundError(f"Missing upstream script {perception_path}")
 
-        registry = build_speaker_registry(stage1)
-        segments = stage1.get("segments") or []
+        registry = build_speaker_registry(perception)
+        segments = perception.get("segments") or []
         logger.info("Built registry: %s", [e["speaker_id"] for e in registry])
 
-        # Stage-2 tasks are the segments themselves; round-robin splits even/odd.
+        # Phase-2 tasks are the segments themselves; round-robin splits even/odd.
         tasks = [
             {"index": i, "segment": seg} for i, seg in enumerate(segments)
         ]
@@ -328,7 +328,7 @@ def run(job_id: str, settings: Settings) -> None:
                 "worker_translate",
                 tasks,
                 gpus=settings.gpus[:2],
-                timeout=int(os.environ.get("STAGE2_TIMEOUT_SEC", "10800")),
+                timeout=int(os.environ.get("TRANSLATION_TIMEOUT_SEC", "10800")),
                 module_path=str(Path(__file__).resolve()),
                 registry=registry,
                 vlm_model=settings.vlm_model,
@@ -381,35 +381,35 @@ def run(job_id: str, settings: Settings) -> None:
                 "limit": settings.max_chars_per_line,
             },
         }
-        (work / "stage2_dub_script.json").write_text(
+        (work / "dub_script.json").write_text(
             json.dumps(script, ensure_ascii=False, indent=2), encoding="utf-8"
         )
 
-        script_path = settings.state_script_path(job_id, "stage2_dub_script.json")
-        gh.write_json(script_path, script, f"[avdub] stage2_dub_script.json for {job_id}")
+        script_path = settings.state_script_path(job_id, "dub_script.json")
+        gh.write_json(script_path, script, f"[avdub] dub_script.json for {job_id}")
         gh.update_job(
             job_id,
             {
-                "scripts": {"stage2_dub_script": script_path},
+                "scripts": {"dub_script": script_path},
                 "speaker_registry": registry,
                 "dub_line_count": len(dub_lines),
             },
-            stage=STAGE,
-            status=STATUS_STAGE2_COMPLETED,
-            message=f"Stage 2 complete: {len(dub_lines)} lines, {len(registry)} speakers",
+            phase=PHASE,
+            status=STATUS_TRANSLATION_COMPLETED,
+            message=f"Translation phase complete: {len(dub_lines)} lines, {len(registry)} speakers",
         )
         gh.send_dispatch(
-            DISPATCH_EVENTS[STAGE],
+            DONE_EVENTS[PHASE],
             {
                 "job_id": job_id,
-                "next_stage": 3,
+                "next_phase": 3,
                 "script": script_path,
                 "release_tag": settings.release_tag(job_id),
                 "line_count": len(dub_lines),
             },
         )
-        tg.stage_completed(
-            STAGE, job_id,
+        tg.phase_completed(
+            PHASE, job_id,
             f"{len(dub_lines)} lines | {len(registry)} speakers | "
             f"max {script['quality']['max_chars_observed']} chars",
         )
@@ -417,12 +417,12 @@ def run(job_id: str, settings: Settings) -> None:
         try:
             gh.update_job(
                 job_id, {"error": f"{type(exc).__name__}: {exc}"},
-                stage=STAGE, status=STATUS_FAILED, message="Stage 2 failed",
+                phase=PHASE, status=STATUS_FAILED, message="Translation phase failed",
             )
-            gh.send_dispatch(FAILURE_EVENT, {"job_id": job_id, "stage": STAGE, "error": str(exc)[:500]})
+            gh.send_dispatch(FAILURE_EVENT, {"job_id": job_id, "phase": PHASE, "error": str(exc)[:500]})
         except Exception as state_exc:  # pragma: no cover
             logger.error("Failed to persist failure state: %s", state_exc)
-        tg.stage_failed(STAGE, job_id, exc)
+        tg.phase_failed(PHASE, job_id, exc)
         raise
     finally:
         empty_cache()
@@ -432,7 +432,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--job-id", default=os.environ.get("JOB_ID"))
     args = parser.parse_args()
-    settings = Settings.from_env(stage=STAGE)
+    settings = Settings.from_env(phase=PHASE)
     if args.job_id:
         settings.job_id = args.job_id
     run(settings.require_job_id(), settings)

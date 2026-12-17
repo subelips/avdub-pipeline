@@ -1,6 +1,6 @@
 {
-  "id": "${KAGGLE_USER}/avdub-stage3-synthesis",
-  "title": "AVDub Stage3 - Neural Voice Cloning & Video Muxing",
+  "id": "${KAGGLE_USER}/avdub-translation-translation",
+  "title": "AVDub Phase2 - Diarization & Vietnamese Localization",
   "language": "python",
   "kernel_type": "notebook",
   "is_private": "true",

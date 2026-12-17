@@ -1,4 +1,4 @@
-# Stage 1 - Perception & source separation
+# Perception phase - Perception & source separation
 # NOTE: Kaggle's 2026 image ships Python 3.13. ``paddlepaddle-gpu`` has NO cp313
 # wheel, so use the unified ``paddlepaddle`` 3.x package (auto-detects the T4).
 # Pin transformers to 4.x: 5.x removed AutoModelForVision2Seq and changed the

@@ -1,4 +1,4 @@
-# Stage 3 - Voice cloning & muxing
+# Synthesis phase - Voice cloning & muxing
 # VieNeu-TTS v3 Turbo: install from the vendor wheel / git URL supplied in the
 # Kaggle kernel. The wrapper in run_synthesis.py probes several import paths.
 soundfile>=0.12

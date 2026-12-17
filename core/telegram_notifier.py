@@ -12,7 +12,7 @@ from typing import Any, Optional
 
 import requests
 
-from .config import STAGE_LABELS, Settings
+from .config import PHASE_LABELS, Settings
 from .utils import utcnow_iso
 
 log = logging.getLogger("avdub.telegram")
@@ -84,30 +84,30 @@ class TelegramNotifier:
         return self.send(f"ℹ️ <b>AVDub</b>\n{self.esc(message)}")
 
     # ------------------------------------------------------------------ #
-    def stage_started(self, stage: int, job_id: str, detail: str = "") -> bool:
-        label = STAGE_LABELS.get(stage, f"Stage {stage}")
+    def phase_started(self, phase: int, job_id: str, detail: str = "") -> bool:
+        label = PHASE_LABELS.get(phase, f"Phase {phase}")
         text = (
-            f"🚀 <b>Stage {stage} started</b> · <code>{self.esc(job_id)}</code>\n"
+            f"🚀 <b>Phase {phase} started</b> · <code>{self.esc(job_id)}</code>\n"
             f"{self.esc(label)}\n🕐 {utcnow_iso()}"
         )
         if detail:
             text += f"\n{self.esc(detail)}"
         return self.send(text)
 
-    def stage_completed(self, stage: int, job_id: str, detail: str = "") -> bool:
-        label = STAGE_LABELS.get(stage, f"Stage {stage}")
+    def phase_completed(self, phase: int, job_id: str, detail: str = "") -> bool:
+        label = PHASE_LABELS.get(phase, f"Phase {phase}")
         text = (
-            f"✅ <b>Stage {stage} completed</b> · <code>{self.esc(job_id)}</code>\n"
+            f"✅ <b>Phase {phase} completed</b> · <code>{self.esc(job_id)}</code>\n"
             f"{self.esc(label)}\n🕐 {utcnow_iso()}"
         )
         if detail:
             text += f"\n{self.esc(detail)}"
         return self.send(text)
 
-    def stage_failed(self, stage: int, job_id: str, exc: BaseException, context: str = "") -> bool:
+    def phase_failed(self, phase: int, job_id: str, exc: BaseException, context: str = "") -> bool:
         text = (
             f"🚨 <b>PIPELINE FAILURE</b> · <code>{self.esc(job_id)}</code>\n"
-            f"Stage: {self.esc(STAGE_LABELS.get(stage, stage))}\n"
+            f"Phase: {self.esc(PHASE_LABELS.get(phase, phase))}\n"
             f"Error: <code>{self.esc(type(exc).__name__)}: {self.esc(exc)}</code>\n"
         )
         if context:

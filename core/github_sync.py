@@ -1,10 +1,10 @@
 """GitHub-native storage layer for the decoupled dubbing pipeline.
 
-* JSON state & stage scripts live on the ``pipeline-state`` branch and are
+* JSON state & phase scripts live on the ``pipeline-state`` branch and are
   written through the Contents API with optimistic-concurrency retry (409/422).
 * Binary artifacts live in a Release tagged ``<release_tag_prefix><job_id>``
   and are transferred through the Releases API with streaming progress bars.
-* Stage completion is signalled with a ``repository_dispatch`` event.
+* Phase completion is signalled with a ``repository_dispatch`` event.
 
 Only the token from ``GH_PAT_TOKEN`` is used; no secret is stored in the repo.
 """
@@ -207,7 +207,7 @@ class GitHubClient:
         branch: Optional[str] = None,
         attempts: Optional[int] = None,
     ) -> dict:
-        """Read-modify-write with SHA refresh so concurrent stages cannot clobber each other."""
+        """Read-modify-write with SHA refresh so concurrent phases cannot clobber each other."""
         tries = attempts or self.settings.max_retries
         for attempt in range(1, tries + 1):
             current = self.get_file(path, branch)
@@ -241,14 +241,14 @@ class GitHubClient:
         job_id: str,
         patch: Dict[str, Any],
         *,
-        stage: int,
+        phase: int,
         status: str,
         message: str,
         branch: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Atomically merge a patch into jobs.json and append one history entry.
 
-        The entire read-modify-write cycle is retried when another stage commits
+        The entire read-modify-write cycle is retried when another phase commits
         first, so two kernels finishing simultaneously cannot lose an update.
         """
         patch = copy.deepcopy(patch)
@@ -271,7 +271,7 @@ class GitHubClient:
             job.setdefault("artifacts", {})
             job.setdefault("scripts", {})
             job.setdefault("history", []).append(
-                {"stage": stage, "status": status, "at": now, "message": message}
+                {"phase": phase, "status": status, "at": now, "message": message}
             )
             doc["updated_at"] = now
 
@@ -293,11 +293,11 @@ class GitHubClient:
                 raise
         raise RuntimeError("unreachable")
 
-    def link_script(self, job_id: str, key: str, path: str, *, stage: int, status: str) -> Dict[str, Any]:
+    def link_script(self, job_id: str, key: str, path: str, *, phase: int, status: str) -> Dict[str, Any]:
         return self.update_job(
             job_id,
             {"scripts": {key: path}},
-            stage=stage,
+            phase=phase,
             status=status,
             message=f"{key} written to {path}",
         )
@@ -461,7 +461,7 @@ class GitHubClient:
     # Dispatch
     # ------------------------------------------------------------------ #
     def send_dispatch(self, event_type: str, client_payload: Optional[dict] = None) -> None:
-        """Trigger the next stage through GitHub Actions `repository_dispatch`."""
+        """Trigger the next phase through GitHub Actions `repository_dispatch`."""
         payload = {
             "event_type": event_type,
             "client_payload": client_payload or {},

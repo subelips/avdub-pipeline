@@ -1,4 +1,4 @@
-"""Shared runtime for the AVDub 3-stage decoupled dubbing pipeline."""
+"""Shared runtime for the AVDub 3-phase decoupled dubbing pipeline."""
 
 from .config import Settings
 from .github_sync import GitHubClient, GitHubAPIError

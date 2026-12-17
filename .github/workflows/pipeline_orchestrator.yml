@@ -1,8 +1,8 @@
 name: AVDub Pipeline Orchestrator
 
-# One workflow handles all three stages. A stage kernel reports completion back
-# with repository_dispatch; the route job maps that event to the NEXT stage and
-# loads only that stage's Kaggle credentials before pushing the next kernel.
+# One workflow handles all three phases. A phase kernel reports completion back
+# with repository_dispatch; the route job maps that event to the NEXT phase and
+# loads only that phase's Kaggle credentials before pushing the next kernel.
 on:
   workflow_dispatch:
     inputs:
@@ -10,17 +10,17 @@ on:
         description: Job id already registered in state/jobs.json on pipeline-state
         required: true
         type: string
-      start_stage:
-        description: First stage to run (use 2 or 3 only when resuming)
+      start_phase:
+        description: First phase to run (translation/synthesis only when resuming)
         required: false
-        default: '1'
+        default: perception
         type: choice
-        options: ['1', '2', '3']
+        options: [perception, translation, synthesis]
   repository_dispatch:
     types:
-      - stage1_completed
-      - stage2_completed
-      - pipeline_completed
+      - perception_done
+      - translation_done
+      - synthesis_done
       - pipeline_failed
 
 permissions:
@@ -33,14 +33,14 @@ concurrency:
 
 jobs:
   route:
-    name: Route event to next stage
+    name: Route event to next phase
     runs-on: ubuntu-latest
     outputs:
-      stage: ${{ steps.route.outputs.stage }}
+      phase: ${{ steps.route.outputs.phase }}
       job_id: ${{ steps.route.outputs.job_id }}
       run_kernel: ${{ steps.route.outputs.run_kernel }}
     steps:
-      - name: Resolve target stage
+      - name: Resolve target phase
         id: route
         shell: bash
         env:
@@ -48,7 +48,7 @@ jobs:
           EVENT_TYPE: ${{ github.event.action }}
           PAYLOAD_JOB: ${{ github.event.client_payload.job_id }}
           INPUT_JOB: ${{ inputs.job_id }}
-          INPUT_STAGE: ${{ inputs.start_stage }}
+          INPUT_PHASE: ${{ inputs.start_phase }}
         run: |
           set -euo pipefail
           JOB="${PAYLOAD_JOB:-${INPUT_JOB:-}}"
@@ -56,15 +56,23 @@ jobs:
             echo "::error::job_id is missing from the event payload"
             exit 1
           fi
+          # Map the human-facing phase name to an internal ordering index.
+          # The index never appears in any kernel name, event, or state value.
+          case "${INPUT_PHASE:-perception}" in
+            perception) INPUT_PHASE_IDX=1 ;;
+            translation) INPUT_PHASE_IDX=2 ;;
+            synthesis) INPUT_PHASE_IDX=3 ;;
+            *) echo "::error::Unknown phase '${INPUT_PHASE}'"; exit 1 ;;
+          esac
           case "$EVENT_NAME" in
             workflow_dispatch)
-              STAGE="${INPUT_STAGE:-1}"
+              PHASE="$INPUT_PHASE_IDX"
               ;;
             repository_dispatch)
               case "$EVENT_TYPE" in
-                stage1_completed) STAGE=2 ;;
-                stage2_completed) STAGE=3 ;;
-                pipeline_completed|pipeline_failed) STAGE=0 ;;
+                perception_done) PHASE=2 ;;
+                translation_done) PHASE=3 ;;
+                synthesis_done|pipeline_failed) PHASE=0 ;;
                 *)
                   echo "::error::Unknown repository_dispatch event '$EVENT_TYPE'"
                   exit 1
@@ -77,16 +85,16 @@ jobs:
               ;;
           esac
           echo "job_id=$JOB" >> "$GITHUB_OUTPUT"
-          echo "stage=$STAGE" >> "$GITHUB_OUTPUT"
-          if [ "$STAGE" -ge 1 ] && [ "$STAGE" -le 3 ]; then
+          echo "phase=$PHASE" >> "$GITHUB_OUTPUT"
+          if [ "$PHASE" -ge 1 ] && [ "$PHASE" -le 3 ]; then
             echo "run_kernel=true" >> "$GITHUB_OUTPUT"
           else
             echo "run_kernel=false" >> "$GITHUB_OUTPUT"
           fi
-          echo "Routed job=$JOB event=$EVENT_TYPE -> stage=$STAGE"
+          echo "Routed job=$JOB event=$EVENT_TYPE -> phase=$PHASE"
 
-  run_stage:
-    name: Stage ${{ needs.route.outputs.stage }} kernel
+  run_phase:
+    name: Phase ${{ needs.route.outputs.phase }} kernel
     needs: route
     if: needs.route.outputs.run_kernel == 'true'
     runs-on: ubuntu-latest
@@ -109,11 +117,11 @@ jobs:
           python -m pip install --quiet --upgrade pip
           python -m pip install --quiet requests python-dotenv six "kaggle>=2.0,<3"
 
-      - name: Configure stage-scoped Kaggle credentials
+      - name: Configure phase-scoped Kaggle credentials
         id: creds
         shell: bash
         env:
-          STAGE: ${{ needs.route.outputs.stage }}
+          PHASE: ${{ needs.route.outputs.phase }}
           P_USER: ${{ secrets.PERCEPTION_KAGGLE_USER }}
           P_KEY: ${{ secrets.PERCEPTION_KAGGLE_KEY }}
           T_USER: ${{ secrets.TRANSLATION_KAGGLE_USER }}
@@ -122,14 +130,14 @@ jobs:
           S_KEY: ${{ secrets.SYNTHESIS_KAGGLE_KEY }}
         run: |
           set -euo pipefail
-          case "$STAGE" in
+          case "$PHASE" in
             1) U="$P_USER"; K="$P_KEY" ;;
             2) U="$T_USER"; K="$T_KEY" ;;
             3) U="$S_USER"; K="$S_KEY" ;;
-            *) echo "::error::Invalid stage '$STAGE'"; exit 1 ;;
+            *) echo "::error::Invalid phase '$PHASE'"; exit 1 ;;
           esac
           if [ -z "$U" ] || [ -z "$K" ]; then
-            echo "::error::Missing Kaggle credentials for stage $STAGE"
+            echo "::error::Missing Kaggle credentials for phase $PHASE"
             exit 1
           fi
           mkdir -p "$HOME/.kaggle"
@@ -142,11 +150,11 @@ jobs:
           chmod 600 "$HOME/.kaggle/kaggle.json"
           echo "::add-mask::$K"
           echo "kaggle_user=$U" >> "$GITHUB_OUTPUT"
-          echo "Loaded isolated Kaggle credentials for stage $STAGE (cli v2 token file)"
+          echo "Loaded isolated Kaggle credentials for phase $PHASE (cli v2 token file)"
 
       - name: Build Kaggle kernel
         env:
-          STAGE: ${{ needs.route.outputs.stage }}
+          PHASE: ${{ needs.route.outputs.phase }}
           JOB_ID: ${{ needs.route.outputs.job_id }}
           KAGGLE_USER: ${{ steps.creds.outputs.kaggle_user }}
           GH_PAT_TOKEN: ${{ secrets.GH_PAT_TOKEN }}
@@ -164,18 +172,18 @@ jobs:
           SYNTHESIS_KAGGLE_KEY: ${{ secrets.SYNTHESIS_KAGGLE_KEY }}
         run: |
           python .github/scripts/build_kernel.py \
-            --stage "$STAGE" \
+            --phase "$PHASE" \
             --job-id "$JOB_ID" \
             --output-dir "$RUNNER_TEMP/avdub-kernel"
 
       - name: Push kernel to Kaggle (2x T4)
         env:
-          STAGE: ${{ needs.route.outputs.stage }}
+          PHASE: ${{ needs.route.outputs.phase }}
           KAGGLE_USER: ${{ steps.creds.outputs.kaggle_user }}
         shell: bash
         run: |
           set -euo pipefail
-          case "$STAGE" in
+          case "$PHASE" in
             1) SLUG=avdub-perception ;;
             2) SLUG=avdub-translation ;;
             3) SLUG=avdub-synthesis ;;
@@ -186,12 +194,12 @@ jobs:
       - name: Monitor kernel run (best effort)
         continue-on-error: true
         env:
-          STAGE: ${{ needs.route.outputs.stage }}
+          PHASE: ${{ needs.route.outputs.phase }}
           KAGGLE_USER: ${{ steps.creds.outputs.kaggle_user }}
         shell: bash
         run: |
           set -uo pipefail
-          case "$STAGE" in
+          case "$PHASE" in
             1) SLUG=avdub-perception ;;
             2) SLUG=avdub-translation ;;
             3) SLUG=avdub-synthesis ;;
@@ -210,7 +218,7 @@ jobs:
             esac
             sleep 30
           done
-          echo "Kernel still running after 20m; next stage will start via repository_dispatch."
+          echo "Kernel still running after 20m; next phase will start via repository_dispatch."
 
       - name: Notify workflow failure
         if: failure()
@@ -219,10 +227,10 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           JOB_ID: ${{ needs.route.outputs.job_id }}
-          STAGE: ${{ needs.route.outputs.stage }}
+          PHASE: ${{ needs.route.outputs.phase }}
         run: |
           if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_CHAT_ID:-}" ]; then exit 0; fi
-          TEXT="🚨 AVDub orchestrator failed - job ${JOB_ID} at stage ${STAGE}. Check Actions logs."
+          TEXT="🚨 AVDub orchestrator failed - job ${JOB_ID} at phase ${PHASE}. Check Actions logs."
           PAYLOAD="$(jq -nc --arg chat "$TELEGRAM_CHAT_ID" --arg text "$TEXT" '{chat_id:$chat,text:$text}')"
           curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             -H 'Content-Type: application/json' -d "$PAYLOAD" > /dev/null || true
@@ -245,7 +253,7 @@ jobs:
           if [ "$EVENT_TYPE" = "pipeline_failed" ]; then
             TEXT="🚨 AVDub pipeline_failed: ${EVENT_PAYLOAD:0:600}"
           else
-            TEXT="✅ AVDub pipeline_completed: ${EVENT_PAYLOAD:0:600}"
+            TEXT="✅ AVDub synthesis_done: ${EVENT_PAYLOAD:0:600}"
           fi
           PAYLOAD="$(jq -nc --arg chat "$TELEGRAM_CHAT_ID" --arg text "$TEXT" '{chat_id:$chat,text:$text}')"
           curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \

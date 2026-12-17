@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Assemble a self-contained Kaggle kernel directory for one AVDub stage.
+"""Assemble a self-contained Kaggle kernel directory for one AVDub phase.
 
 Called by pipeline_orchestrator.yml. It copies the shared ``core`` package and
-the selected stage script, injects credentials as environment variables, and
+the selected phase script, injects credentials as environment variables, and
 writes a slug-matched notebook.
 
 IMPORTANT (kaggle-cli v2): ``kaggle kernels push`` uploads ONLY the ``code_file``
-notebook -- sibling files (requirements.txt, core/, the stage script,
+notebook -- sibling files (requirements.txt, core/, the phase script,
 runtime.env) are NOT uploaded. To keep the kernel self-contained, every needed
 file is base64-embedded INTO the notebook; the first notebook cell decodes them
 back onto disk before any import / spawn happens. No token is ever printed.
@@ -21,13 +21,13 @@ import shutil
 from pathlib import Path
 from typing import Dict, List, Tuple
 
-# Kaggle-visible slugs stay neutral: no "stage" word and no sequence numbers,
+# Kaggle-visible slugs stay neutral: no "phase" word and no sequence numbers,
 # since repeated numbered kernel pushes can look like automation abuse to
-# Kaggle's guardrails. Internal stage ids 1/2/3 remain in Python/GitHub only.
-STAGES: Dict[int, tuple[str, str, str]] = {
-    1: ("01_perception", "run_perception.py", "avdub-perception"),
-    2: ("02_translation", "run_translation.py", "avdub-translation"),
-    3: ("03_synthesis", "run_synthesis.py", "avdub-synthesis"),
+# Kaggle's guardrails. Internal phase ids 1/2/3 remain in Python/GitHub only.
+PHASES: Dict[int, tuple[str, str, str]] = {
+    1: ("perception", "run_perception.py", "avdub-perception"),
+    2: ("translation", "run_translation.py", "avdub-translation"),
+    3: ("synthesis", "run_synthesis.py", "avdub-synthesis"),
 }
 
 SHARED_ENV_KEYS: List[str] = [
@@ -58,14 +58,14 @@ SHARED_ENV_KEYS: List[str] = [
     "OCR_INTERVAL_SEC",
     "VLM_INTERVAL_SEC",
     "MAX_VISUAL_FRAMES",
-    "STAGE1_TIMEOUT_SEC",
-    "STAGE2_TIMEOUT_SEC",
-    "STAGE3_TTS_TIMEOUT_SEC",
+    "PERCEPTION_TIMEOUT_SEC",
+    "TRANSLATION_TIMEOUT_SEC",
+    "SYNTHESIS_TTS_TIMEOUT_SEC",
     "MUX_TIMEOUT_SEC",
     "LOG_LEVEL",
 ]
 
-STAGE_ENV_KEYS: Dict[int, List[str]] = {
+PHASE_ENV_KEYS: Dict[int, List[str]] = {
     1: ["PERCEPTION_KAGGLE_USER", "PERCEPTION_KAGGLE_KEY"],
     2: ["TRANSLATION_KAGGLE_USER", "TRANSLATION_KAGGLE_KEY"],
     3: ["SYNTHESIS_KAGGLE_USER", "SYNTHESIS_KAGGLE_KEY"],
@@ -164,14 +164,14 @@ def make_notebook(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", type=int, required=True, choices=[1, 2, 3])
+    parser.add_argument("--phase", type=int, required=True, choices=[1, 2, 3])
     parser.add_argument("--job-id", required=True)
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--repo-root", default=None)
     args = parser.parse_args()
 
     root = Path(args.repo_root or Path(__file__).resolve().parents[2]).resolve()
-    folder, script, slug = STAGES[args.stage]
+    folder, script, slug = PHASES[args.phase]
     out = Path(args.output_dir).resolve()
     if out.exists():
         shutil.rmtree(out)
@@ -193,7 +193,7 @@ def main() -> None:
 
     # ---- runtime env (values come only from env vars set by GitHub Actions) ---- #
     runtime_env: Dict[str, str] = {}
-    for key in SHARED_ENV_KEYS + STAGE_ENV_KEYS[args.stage]:
+    for key in SHARED_ENV_KEYS + PHASE_ENV_KEYS[args.phase]:
         if key in os.environ:
             runtime_env[key] = os.environ[key]
     runtime_env["JOB_ID"] = args.job_id

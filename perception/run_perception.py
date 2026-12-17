@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""STAGE 1 - Multimodal Perception & Audio Separation.
+"""PHASE 1 - Multimodal Perception & Audio Separation.
 
 GPU layout (2x NVIDIA T4 15GB):
   cuda:0  faster-whisper large-v3 (FP16) -> word timestamps + transcript
@@ -9,8 +9,8 @@ GPU layout (2x NVIDIA T4 15GB):
 
 Outputs:
   - Release assets: no_vocals.wav, vocals.wav, ref_speaker_X.wav
-  - pipeline-state: state/jobs/<job>/stage1_raw.json
-  - repository_dispatch "stage1_completed" -> triggers Stage 2
+  - pipeline-state: state/jobs/<job>/perception_raw.json
+  - repository_dispatch "perception_done" -> triggers Translation phase
 
 Both GPU workers run concurrently in separate spawn processes. Each worker sees
 its own physical card remapped to cuda:0 via CUDA_VISIBLE_DEVICES.
@@ -33,18 +33,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import soundfile as sf
 
 from core.config import (
-    DISPATCH_EVENTS,
+    DONE_EVENTS,
     FAILURE_EVENT,
     STATUS_FAILED,
-    STATUS_STAGE1_COMPLETED,
-    STATUS_STAGE1_RUNNING,
+    STATUS_PERCEPTION_COMPLETED,
+    STATUS_PERCEPTION_RUNNING,
     Settings,
 )
 from core.github_sync import GitHubClient
 from core.telegram_notifier import TelegramNotifier
 from core.utils import empty_cache, logger, run_on_gpus, utcnow_iso
 
-STAGE = 1
+PHASE = 1
 
 
 # =========================================================================== #
@@ -466,14 +466,14 @@ def run(job_id: str, settings: Settings) -> None:
     gh = GitHubClient(settings)
     tg = TelegramNotifier.from_settings(settings)
     tag = settings.release_tag(job_id)
-    work = settings.work_dir / job_id / "stage1"
+    work = settings.work_dir / job_id / "perception"
     work.mkdir(parents=True, exist_ok=True)
 
     gh.update_job(
-        job_id, {}, stage=STAGE, status=STATUS_STAGE1_RUNNING,
-        message="Stage 1 started on 2x T4",
+        job_id, {}, phase=PHASE, status=STATUS_PERCEPTION_RUNNING,
+        message="Perception phase started on 2x T4",
     )
-    tg.stage_started(STAGE, job_id, "Whisper+Demucs on cuda:0 | OCR+Qwen-VL on cuda:1")
+    tg.phase_started(PHASE, job_id, "Whisper+Demucs on cuda:0 | OCR+Qwen-VL on cuda:1")
 
     try:
         job = gh.get_job(job_id)
@@ -503,7 +503,7 @@ def run(job_id: str, settings: Settings) -> None:
             {settings.gpus[0]: "worker_audio", settings.gpus[1]: "worker_visual"},
             tasks,
             gpus=settings.gpus[:2],
-            timeout=int(os.environ.get("STAGE1_TIMEOUT_SEC", "10800")),
+            timeout=int(os.environ.get("PERCEPTION_TIMEOUT_SEC", "10800")),
             module_path=str(Path(__file__).resolve()),
             **cfg,
         )
@@ -529,7 +529,7 @@ def run(job_id: str, settings: Settings) -> None:
                 }
             )
 
-        stage1_doc = {
+        perception_doc = {
             "job_id": job_id,
             "created_at": utcnow_iso(),
             "language_detected": audio_res["language"],
@@ -544,59 +544,59 @@ def run(job_id: str, settings: Settings) -> None:
                 "reference_wavs": [c["ref_wav"] for c in audio_res["speaker_clusters"]],
             },
         }
-        local_json = work / "stage1_raw.json"
-        local_json.write_text(json.dumps(stage1_doc, ensure_ascii=False, indent=2), encoding="utf-8")
+        local_json = work / "perception_raw.json"
+        local_json.write_text(json.dumps(perception_doc, ensure_ascii=False, indent=2), encoding="utf-8")
 
         # ---- upload artifacts to the job release ---- #
-        upload_names = ["no_vocals.wav", "vocals.wav"] + stage1_doc["artifacts"]["reference_wavs"]
+        upload_names = ["no_vocals.wav", "vocals.wav"] + perception_doc["artifacts"]["reference_wavs"]
         for name in upload_names:
             gh.upload_asset(tag, work / name, name=name)
 
-        # ---- commit state and hand over to Stage 2 ---- #
-        script_path = settings.state_script_path(job_id, "stage1_raw.json")
-        gh.write_json(script_path, stage1_doc, f"[avdub] stage1_raw.json for {job_id}")
+        # ---- commit state and hand over to Translation phase ---- #
+        script_path = settings.state_script_path(job_id, "perception_raw.json")
+        gh.write_json(script_path, perception_doc, f"[avdub] perception_raw.json for {job_id}")
         gh.update_job(
             job_id,
             {
                 "artifacts": {
                     "no_vocals": "no_vocals.wav",
                     "vocals": "vocals.wav",
-                    "reference_wavs": stage1_doc["artifacts"]["reference_wavs"],
+                    "reference_wavs": perception_doc["artifacts"]["reference_wavs"],
                 },
-                "scripts": {"stage1_raw": script_path},
+                "scripts": {"perception_raw": script_path},
                 "detected_language": audio_res["language"],
                 "speaker_count": len(audio_res["speaker_clusters"]),
             },
-            stage=STAGE,
-            status=STATUS_STAGE1_COMPLETED,
-            message=f"Stage 1 complete: {len(merged_segments)} segments, "
+            phase=PHASE,
+            status=STATUS_PERCEPTION_COMPLETED,
+            message=f"Perception phase complete: {len(merged_segments)} segments, "
                     f"{len(audio_res['speaker_clusters'])} speaker clusters",
         )
         gh.send_dispatch(
-            DISPATCH_EVENTS[STAGE],
+            DONE_EVENTS[PHASE],
             {
                 "job_id": job_id,
-                "next_stage": 2,
+                "next_phase": 2,
                 "script": script_path,
                 "release_tag": tag,
                 "speaker_count": len(audio_res["speaker_clusters"]),
             },
         )
-        tg.stage_completed(
-            STAGE, job_id,
+        tg.phase_completed(
+            PHASE, job_id,
             f"{len(merged_segments)} segments | {len(audio_res['speaker_clusters'])} speakers | "
-            f"dispatch -> {DISPATCH_EVENTS[STAGE]}",
+            f"dispatch -> {DONE_EVENTS[PHASE]}",
         )
     except Exception as exc:  # noqa: BLE001 - boundary handler
         try:
             gh.update_job(
                 job_id, {"error": f"{type(exc).__name__}: {exc}"},
-                stage=STAGE, status=STATUS_FAILED, message="Stage 1 failed",
+                phase=PHASE, status=STATUS_FAILED, message="Perception phase failed",
             )
-            gh.send_dispatch(FAILURE_EVENT, {"job_id": job_id, "stage": STAGE, "error": str(exc)[:500]})
+            gh.send_dispatch(FAILURE_EVENT, {"job_id": job_id, "phase": PHASE, "error": str(exc)[:500]})
         except Exception as state_exc:  # pragma: no cover
             logger.error("Failed to persist failure state: %s", state_exc)
-        tg.stage_failed(STAGE, job_id, exc)
+        tg.phase_failed(PHASE, job_id, exc)
         raise
     finally:
         empty_cache()
@@ -606,7 +606,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--job-id", default=os.environ.get("JOB_ID"))
     args = parser.parse_args()
-    settings = Settings.from_env(stage=STAGE)
+    settings = Settings.from_env(phase=PHASE)
     if args.job_id:
         settings.job_id = args.job_id
     run(settings.require_job_id(), settings)

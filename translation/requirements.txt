@@ -1,4 +1,4 @@
-# Stage 2 - Diarization & localization
+# Translation phase - Diarization & localization
 transformers>=4.45
 accelerate>=0.34
 sentencepiece>=0.2

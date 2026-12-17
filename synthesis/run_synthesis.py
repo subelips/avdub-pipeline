@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""STAGE 3 - Neural Voice Cloning & Video Muxing.
+"""PHASE 3 - Neural Voice Cloning & Video Muxing.
 
-  * Downloads no_vocals.wav, ref_speaker_X.wav and stage2_dub_script.json.
+  * Downloads no_vocals.wav, ref_speaker_X.wav and dub_script.json.
   * Two VieNeu-TTS v3 Turbo processes: even line indices -> cuda:0, odd -> cuda:1.
     Each process calls add_voice(speaker_id, ref_wav) once per speaker to cache
     the embedding, then runs infer_batch() for speed.
@@ -27,18 +27,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import soundfile as sf
 
 from core.config import (
-    DISPATCH_EVENTS,
+    DONE_EVENTS,
     FAILURE_EVENT,
     STATUS_COMPLETED,
     STATUS_FAILED,
-    STATUS_STAGE3_RUNNING,
+    STATUS_SYNTHESIS_RUNNING,
     Settings,
 )
 from core.github_sync import GitHubClient
 from core.telegram_notifier import TelegramNotifier
 from core.utils import empty_cache, logger, run_on_gpus, utcnow_iso
 
-STAGE = 3
+PHASE = 3
 FFMPEG_THREADS = int(os.environ.get("FFMPEG_THREADS", "8"))
 TTS_SAMPLE_RATE = int(os.environ.get("TTS_SAMPLE_RATE", "24000"))
 
@@ -279,18 +279,18 @@ def run(job_id: str, settings: Settings) -> None:
     gh = GitHubClient(settings)
     tg = TelegramNotifier.from_settings(settings)
     tag = settings.release_tag(job_id)
-    work = settings.work_dir / job_id / "stage3"
+    work = settings.work_dir / job_id / "synthesis"
     work.mkdir(parents=True, exist_ok=True)
 
     gh.update_job(
-        job_id, {}, stage=STAGE, status=STATUS_STAGE3_RUNNING,
-        message="Stage 3 voice cloning + mux started",
+        job_id, {}, phase=PHASE, status=STATUS_SYNTHESIS_RUNNING,
+        message="Synthesis phase voice cloning + mux started",
     )
-    tg.stage_started(STAGE, job_id, "2x VieNeu-TTS v3 Turbo + FFmpeg ducking/mux")
+    tg.phase_started(PHASE, job_id, "2x VieNeu-TTS v3 Turbo + FFmpeg ducking/mux")
 
     try:
         job = gh.get_job(job_id)
-        script_path = settings.state_script_path(job_id, "stage2_dub_script.json")
+        script_path = settings.state_script_path(job_id, "dub_script.json")
         script = gh.read_json(script_path)
         if not script:
             raise FileNotFoundError(f"Missing upstream script {script_path}")
@@ -333,7 +333,7 @@ def run(job_id: str, settings: Settings) -> None:
                 "worker_tts",
                 tts_tasks,
                 gpus=settings.gpus[:2],
-                timeout=int(os.environ.get("STAGE3_TTS_TIMEOUT_SEC", "10800")),
+                timeout=int(os.environ.get("SYNTHESIS_TTS_TIMEOUT_SEC", "10800")),
                 module_path=str(Path(__file__).resolve()),
                 tts_model=settings.tts_model,
             )
@@ -370,13 +370,13 @@ def run(job_id: str, settings: Settings) -> None:
                 "final_size_mb": round(size_mb, 2),
                 "completed_at": utcnow_iso(),
             },
-            stage=STAGE,
+            phase=PHASE,
             status=STATUS_COMPLETED,
             message=f"Final MP4 published ({size_mb:.1f} MB)",
         )
         gh.send_dispatch(
-            DISPATCH_EVENTS[STAGE],
-            {"job_id": job_id, "stage": 3, "status": STATUS_COMPLETED, "asset": final_name},
+            DONE_EVENTS[PHASE],
+            {"job_id": job_id, "phase": 3, "status": STATUS_COMPLETED, "asset": final_name},
         )
         tg.final_link(job_id, download_url, size_mb)
         logger.info("Pipeline COMPLETED for %s: %s", job_id, download_url)
@@ -384,12 +384,12 @@ def run(job_id: str, settings: Settings) -> None:
         try:
             gh.update_job(
                 job_id, {"error": f"{type(exc).__name__}: {exc}"},
-                stage=STAGE, status=STATUS_FAILED, message="Stage 3 failed",
+                phase=PHASE, status=STATUS_FAILED, message="Synthesis phase failed",
             )
-            gh.send_dispatch(FAILURE_EVENT, {"job_id": job_id, "stage": STAGE, "error": str(exc)[:500]})
+            gh.send_dispatch(FAILURE_EVENT, {"job_id": job_id, "phase": PHASE, "error": str(exc)[:500]})
         except Exception as state_exc:  # pragma: no cover
             logger.error("Failed to persist failure state: %s", state_exc)
-        tg.stage_failed(STAGE, job_id, exc)
+        tg.phase_failed(PHASE, job_id, exc)
         raise
     finally:
         empty_cache()
@@ -399,7 +399,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--job-id", default=os.environ.get("JOB_ID"))
     args = parser.parse_args()
-    settings = Settings.from_env(stage=STAGE)
+    settings = Settings.from_env(phase=PHASE)
     if args.job_id:
         settings.job_id = args.job_id
     run(settings.require_job_id(), settings)
