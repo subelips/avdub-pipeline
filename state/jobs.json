@@ -1,7 +1,7 @@
 {
   "_comment": "LIVE state file on branch pipeline-state. Edited by core/github_sync.py via GitHub Contents API.",
   "version": 1,
-  "updated_at": "2026-12-17T22:58:03Z",
+  "updated_at": "2026-12-17T22:59:09Z",
   "jobs": {
     "demo_001": {
       "job_id": "demo_001",
@@ -41,8 +41,8 @@
       "scripts": {
         "stage1_raw": "state/jobs/e2e-perception-001/stage1_raw.json"
       },
-      "status": "PERCEPTION_RUNNING",
-      "updated_at": "2026-12-17T22:58:03Z",
+      "status": "FAILED",
+      "updated_at": "2026-12-17T22:59:09Z",
       "history": [
         {
           "phase": 0,
@@ -61,10 +61,17 @@
           "status": "PERCEPTION_RUNNING",
           "at": "2026-12-17T22:58:03Z",
           "message": "Perception phase started on 2x T4"
+        },
+        {
+          "phase": 1,
+          "status": "FAILED",
+          "at": "2026-12-17T22:59:09Z",
+          "message": "Perception phase failed"
         }
       ],
       "detected_language": "vi",
-      "speaker_count": 1
+      "speaker_count": 1,
+      "error": "RuntimeError: Multi-GPU worker failure(s):\nGPU 0 failed:\nTraceback (most recent call last):\n  File \"/kaggle/working/core/utils.py\", line 153, in _gpu_worker\n    payload[\"data\"] = fn(chunk, **kwargs)\n                      ~~^^^^^^^^^^^^^^^^^\n  File \"/kaggle/working/run_perception.py\", line 104, in worker_audio\n    whisper = WhisperModel(cfg[\"whisper_model\"], device=\"cuda:0\", compute_type=\"float16\")\n  File \"/usr/local/lib/python3.13/dist-packages/faster_whisper/transcribe.py\", line 689, in __init__\n    self.model = ctranslate2.models.Whisper(\n                 ~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        model_path,\n        ^^^^^^^^^^^\n    ...<6 lines>...\n        **model_kwargs,\n        ^^^^^^^^^^^^^^^\n    )\n    ^\nValueError: unsupported device cuda:0\n\nGPU 1 failed:\nTraceback (most recent call last):\n  File \"/kaggle/working/core/utils.py\", line 153, in _gpu_worker\n    payload[\"data\"] = fn(chunk, **kwargs)\n                      ~~^^^^^^^^^^^^^^^^^\n  File \"/kaggle/working/run_perception.py\", line 322, in worker_visual\n    ocr = PaddleOCR(**ocr_kwargs)\n  File \"/usr/local/lib/python3.13/dist-packages/paddleocr/_pipelines/ocr.py\", line 173, in __init__\n    super().__init__(**base_params)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/dist-packages/paddleocr/_pipelines/base.py\", line 63, in __init__\n    self._common_args = parse_common_args(\n                        ~~~~~~~~~~~~~~~~~^\n        common_args, default_enable_hpi=_DEFAULT_ENABLE_HPI\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/usr/local/lib/python3.13/dist-packages/paddleocr/_common_args.py\", line 54, in parse_common_args\n    raise ValueError(f\"Unknown argument: {name}\")\nValueError: Unknown argument: use_gpu\n"
     }
   }
 }
