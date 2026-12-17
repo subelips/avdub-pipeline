@@ -1,7 +1,7 @@
 {
   "_comment": "LIVE state file on branch pipeline-state. Edited by core/github_sync.py via GitHub Contents API.",
   "version": 1,
-  "updated_at": "2026-12-17T22:34:34Z",
+  "updated_at": "2026-12-17T22:34:43Z",
   "jobs": {
     "demo_001": {
       "job_id": "demo_001",
@@ -31,11 +31,18 @@
       "target_language": "vi",
       "release_tag": "job-e2e-perception-001",
       "artifacts": {
-        "source": "source.mp4"
+        "source": "source.mp4",
+        "no_vocals": "no_vocals.wav",
+        "vocals": "vocals.wav",
+        "reference_wavs": [
+          "ref_speaker_0.wav"
+        ]
       },
-      "scripts": {},
-      "status": "STAGE1_RUNNING",
-      "updated_at": "2026-12-17T22:34:34Z",
+      "scripts": {
+        "stage1_raw": "state/jobs/e2e-perception-001/stage1_raw.json"
+      },
+      "status": "STAGE1_COMPLETED",
+      "updated_at": "2026-12-17T22:34:43Z",
       "history": [
         {
           "stage": 0,
@@ -48,8 +55,16 @@
           "status": "STAGE1_RUNNING",
           "at": "2026-12-17T22:34:34Z",
           "message": "Stage 1 started on 2x T4"
+        },
+        {
+          "stage": 1,
+          "status": "STAGE1_COMPLETED",
+          "at": "2026-12-17T22:34:43Z",
+          "message": "Stage 1 complete: 2 segments, 1 speaker clusters"
         }
-      ]
+      ],
+      "detected_language": "vi",
+      "speaker_count": 1
     }
   }
 }
