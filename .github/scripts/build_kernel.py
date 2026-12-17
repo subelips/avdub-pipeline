@@ -2,21 +2,24 @@
 """Assemble a self-contained Kaggle kernel directory for one AVDub stage.
 
 Called by pipeline_orchestrator.yml. It copies the shared ``core`` package and
-the selected stage script, merges dependency manifests, injects credentials as
-environment variables in ``runtime.env`` (values come only from env vars set by
-GitHub Actions), writes a slug-matched notebook and rewrites kernel-metadata.json
-with the stage's Kaggle username.
+the selected stage script, injects credentials as environment variables, and
+writes a slug-matched notebook.
 
-No token is ever printed to the build log.
+IMPORTANT (kaggle-cli v2): ``kaggle kernels push`` uploads ONLY the ``code_file``
+notebook -- sibling files (requirements.txt, core/, the stage script,
+runtime.env) are NOT uploaded. To keep the kernel self-contained, every needed
+file is base64-embedded INTO the notebook; the first notebook cell decodes them
+back onto disk before any import / spawn happens. No token is ever printed.
 """
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
 import shutil
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Tuple
 
 STAGES: Dict[int, tuple[str, str, str]] = {
     1: ("01_perception", "run_perception.py", "avdub-stage1-perception"),
@@ -66,7 +69,35 @@ STAGE_ENV_KEYS: Dict[int, List[str]] = {
 }
 
 
-def make_notebook(script_name: str, stage: int) -> dict:
+def _b64(data: bytes) -> str:
+    return base64.b64encode(data).decode("ascii")
+
+
+def make_notebook(
+    script_name: str,
+    stage: int,
+    embedded_files: Dict[str, bytes],
+    runtime_env: Dict[str, str],
+) -> dict:
+    """Build a notebook whose first cell recreates all project files on disk."""
+    files_blob = _b64(json.dumps({p: _b64(b) for p, b in embedded_files.items()}).encode("utf-8"))
+    env_blob = _b64(json.dumps(runtime_env).encode("utf-8"))
+
+    bootstrap = (
+        "import os, sys, json, base64\n"
+        f"_FILES = json.loads(base64.b64decode({files_blob!r}).decode('utf-8'))\n"
+        "for _p, _b in _FILES.items():\n"
+        "    _dir = os.path.dirname(_p)\n"
+        "    if _dir:\n"
+        "        os.makedirs(_dir, exist_ok=True)\n"
+        "    with open(_p, 'wb') as _f:\n"
+        "        _f.write(base64.b64decode(_b))\n"
+        f"_ENV = json.loads(base64.b64decode({env_blob!r}).decode('utf-8'))\n"
+        "os.environ.update({k: str(v) for k, v in _ENV.items()})\n"
+        "sys.path.insert(0, os.getcwd())\n"
+        "print('[avdub] recovered', len(_FILES), 'files; env keys:', len(_ENV))\n"
+    )
+
     return {
         "cells": [
             {
@@ -83,12 +114,17 @@ def make_notebook(script_name: str, stage: int) -> dict:
                 "execution_count": None,
                 "metadata": {},
                 "outputs": [],
+                "source": bootstrap.splitlines(keepends=True),
+            },
+            {
+                "cell_type": "code",
+                "execution_count": None,
+                "metadata": {},
+                "outputs": [],
                 "source": [
-                    "import os, sys, subprocess\n",
+                    "import subprocess, sys\n",
                     "subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-q', '-r', 'requirements.txt'])\n",
-                    "from dotenv import load_dotenv\n",
-                    "load_dotenv('runtime.env', override=True)\n",
-                    "sys.path.insert(0, os.getcwd())",
+                    "print('[avdub] dependencies installed')\n",
                 ],
             },
             {
@@ -100,7 +136,7 @@ def make_notebook(script_name: str, stage: int) -> dict:
                     "import torch\n",
                     "n = torch.cuda.device_count()\n",
                     "assert n >= 2, f'This pipeline requires 2 GPUs, found {n}'\n",
-                    "print('GPUs:', [torch.cuda.get_device_name(i) for i in range(n)])",
+                    "print('GPUs:', [torch.cuda.get_device_name(i) for i in range(n)])\n",
                 ],
             },
             {
@@ -110,7 +146,7 @@ def make_notebook(script_name: str, stage: int) -> dict:
                 "outputs": [],
                 "source": [
                     "import runpy\n",
-                    f"runpy.run_path('{script_name}', run_name='__main__')",
+                    f"runpy.run_path({script_name!r}, run_name='__main__')\n",
                 ],
             },
         ],
@@ -138,33 +174,21 @@ def main() -> None:
         shutil.rmtree(out)
     out.mkdir(parents=True)
 
-    shutil.copytree(
-        root / "core",
-        out / "core",
-        ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.pyo"),
-    )
-    shutil.copy2(root / folder / script, out / script)
+    # ---- assemble the exact file set that must exist inside the kernel ---- #
+    embedded: Dict[str, bytes] = {}
+    for src in sorted((root / "core").glob("*.py")):
+        embedded[f"core/{src.name}"] = src.read_bytes()
+    embedded[script] = (root / folder / script).read_bytes()
+
     requirements = (
         (root / "core" / "requirements.txt").read_text(encoding="utf-8").strip()
         + "\n"
         + (root / folder / "requirements.txt").read_text(encoding="utf-8").strip()
         + "\n"
     )
-    (out / "requirements.txt").write_text(requirements, encoding="utf-8")
+    embedded["requirements.txt"] = requirements.encode("utf-8")
 
-    kaggle_user = os.environ.get("KAGGLE_USER") or os.environ.get("KAGGLE_USERNAME")
-    if not kaggle_user:
-        raise SystemExit("KAGGLE_USER is required to build kernel-metadata.json")
-    metadata = json.loads((root / folder / "kernel-metadata.json").read_text(encoding="utf-8"))
-    metadata["id"] = f"{kaggle_user}/{slug}"
-    # kaggle-cli v2 requires ``code_file`` pointing at the notebook and validates
-    # that slugify(title) == slug. Keep the title equal to the slug to satisfy it.
-    metadata["code_file"] = f"{slug}.ipynb"
-    metadata["title"] = slug
-    (out / "kernel-metadata.json").write_text(
-        json.dumps(metadata, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
-
+    # ---- runtime env (values come only from env vars set by GitHub Actions) ---- #
     runtime_env: Dict[str, str] = {}
     for key in SHARED_ENV_KEYS + STAGE_ENV_KEYS[args.stage]:
         if key in os.environ:
@@ -174,18 +198,27 @@ def main() -> None:
     runtime_env.setdefault("STATE_BRANCH", "pipeline-state")
     if "GITHUB_REPOSITORY" not in runtime_env and runtime_env.get("GITHUB_REPOSITORY_OWNER"):
         runtime_env["GITHUB_REPOSITORY"] = f"{runtime_env['GITHUB_REPOSITORY_OWNER']}/repo"
-    (out / "runtime.env").write_text(
-        "".join(f"{k}={json.dumps(v)}\n" for k, v in runtime_env.items()), encoding="utf-8"
+
+    # ---- kernel metadata (slug/title/code_file required by cli v2) ---- #
+    kaggle_user = os.environ.get("KAGGLE_USER") or os.environ.get("KAGGLE_USERNAME")
+    if not kaggle_user:
+        raise SystemExit("KAGGLE_USER is required to build kernel-metadata.json")
+    metadata = json.loads((root / folder / "kernel-metadata.json").read_text(encoding="utf-8"))
+    metadata["id"] = f"{kaggle_user}/{slug}"
+    metadata["code_file"] = f"{slug}.ipynb"
+    metadata["title"] = slug
+    (out / "kernel-metadata.json").write_text(
+        json.dumps(metadata, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
 
+    notebook = make_notebook(script, args.stage, embedded, runtime_env)
     (out / f"{slug}.ipynb").write_text(
-        json.dumps(make_notebook(script, args.stage), indent=1, ensure_ascii=False) + "\n",
-        encoding="utf-8",
+        json.dumps(notebook, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
     )
 
     print(f"Built kernel: {metadata['id']}")
-    print(f"  files: {script}, core/, requirements.txt, runtime.env, {slug}.ipynb")
-    print(f"  runtime keys injected: {len(runtime_env)} (values redacted)")
+    print(f"  embedded files: {len(embedded)} (core/, {script}, requirements.txt)")
+    print("  runtime keys injected:", len(runtime_env), "(values redacted)")
 
 
 if __name__ == "__main__":
