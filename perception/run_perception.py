@@ -92,7 +92,7 @@ def ensure_cuda_runtime() -> None:
     loaded: List[str] = []
     for d in search_dirs:
         for so in sonames:
-            for path in sorted(glob.glob(str(Path(d) / so + "*"))):
+            for path in sorted(glob.glob(str(Path(d) / (so + "*")))):
                 if path in loaded:
                     continue
                 try:
