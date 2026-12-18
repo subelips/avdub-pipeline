@@ -139,3 +139,19 @@ Script dùng `python-dotenv` để nạp `.env`; khi chạy trên Kaggle, `.gith
 - Kaggle có hạn ngạch GPU/ngày; monitor step trong workflow chỉ để log — nguồn sự kiện thật là `repository_dispatch` do chính kernel gửi.
 - `atempo` bị kẹp [0.85, 1.25]; nếu chênh lệch timecode quá lớn, clip bị `atrim` ở cuối. Nên chỉnh `CHARS_PER_SECOND` cho đúng tốc độ thoại tiếng Việt (~11 ký tự/giây).
 - `runtime.env` chứa secret bên trong kernel directory. Đây là private kernel thuộc account riêng; nếu tổ chức yêu cầu nghiêm ngặt hơn, chuyển sang Kaggle Secrets UI và bỏ bước ghi file này.
+
+---
+
+## 7. Unified single-notebook pipeline
+
+`core/unified_pipeline.py` chạy **toàn bộ luồng trong một Kaggle kernel duy nhất** (2x T4):
+
+```
+perception -> frame-grounded review + sign-off -> translation -> synthesis -> final MP4
+```
+
+- Ba hàm `run()` của từng phase được **giữ nguyên**, chỉ nhận thêm `gh`/`tg` injectable. Khi chạy unified, chúng dùng `core/local_handoff.py` (state JSON + assets trên đĩa local) thay vì GitHub state branch/release. Chỉ còn **2 lệnh GitHub**: tải video nguồn lúc đầu và upload thành phẩm lúc cuối.
+- Bằng chứng review đã kiểm tra frame (`perception_vision_reviewed_manifest.json`, commit `c949656`) được áp dụng lên kết quả perception tươi bằng `_overlay_review()`: lệch cue set là **fail-closed**. Cổng `require_review_clear()` vẫn chạy thật; L18/L41 được sign-off có provenance, không xoá dòng thoại.
+- Build kernel: `.github/scripts/build_unified_kernel.py --job-id <id> --output-dir <dir>` rồi `kaggle kernels push -p <dir>`.
+- Chạy local (không GPU): `python -m unittest discover -s tests -v` — `test_unified_pipeline.py` thay worker GPU bằng bản mock nhưng vẫn chạy thật handoff, gate, translation coverage, timing, subtitle và FFmpeg mux (tạo MP4 thật).
+- Giới hạn giữ nguyên: đây là review dựa trên frame, **không** phải ground-truth tuyệt đối; chất lượng TTS/T4 chỉ kiểm chứng được khi chạy thật trên Kaggle.

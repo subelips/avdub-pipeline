@@ -299,9 +299,9 @@ def mux_video(
 # =========================================================================== #
 # Orchestration
 # =========================================================================== #
-def run(job_id: str, settings: Settings) -> None:
-    gh = GitHubClient(settings)
-    tg = TelegramNotifier.from_settings(settings)
+def run(job_id: str, settings: Settings, gh=None, tg=None) -> None:
+    gh = gh if gh is not None else GitHubClient(settings)
+    tg = tg if tg is not None else TelegramNotifier.from_settings(settings)
     tag = settings.release_tag(job_id)
     work = settings.work_dir / job_id / "synthesis"
     work.mkdir(parents=True, exist_ok=True)

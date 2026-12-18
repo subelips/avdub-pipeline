@@ -200,9 +200,9 @@ def worker_translate(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, 
 # =========================================================================== #
 # Orchestration
 # =========================================================================== #
-def run(job_id: str, settings: Settings) -> None:
-    gh = GitHubClient(settings)
-    tg = TelegramNotifier.from_settings(settings)
+def run(job_id: str, settings: Settings, gh=None, tg=None) -> None:
+    gh = gh if gh is not None else GitHubClient(settings)
+    tg = tg if tg is not None else TelegramNotifier.from_settings(settings)
     work = settings.work_dir / job_id / "translation"
     work.mkdir(parents=True, exist_ok=True)
 
