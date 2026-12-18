@@ -1,6 +1,6 @@
 {
   "job_id": "e2e-character-lock",
-  "created_at": "2026-12-18T02:46:07Z",
+  "created_at": "2026-12-18T02:58:08Z",
   "language_detected": "zh",
   "duration_sec": 122.578,
   "segments": [
@@ -67,8 +67,8 @@
             0.7537,
             0.9865
           ],
-          "category": "time",
-          "category_status": "vlm_classified",
+          "category": "watermark",
+          "category_status": "registration_or_platform_overlay",
           "samples": 13
         },
         {
@@ -99,8 +99,8 @@
             0.6593,
             0.9896
           ],
-          "category": "unknown",
-          "category_status": "vlm_classified",
+          "category": "watermark",
+          "category_status": "registration_or_platform_overlay",
           "samples": 10
         },
         {
@@ -115,8 +115,8 @@
             0.937,
             0.9896
           ],
-          "category": "unknown",
-          "category_status": "vlm_classified",
+          "category": "watermark",
+          "category_status": "registration_or_platform_overlay",
           "samples": 10
         },
         {
@@ -131,17 +131,15 @@
             0.4907,
             0.9885
           ],
-          "category": "unknown",
-          "category_status": "vlm_classified",
+          "category": "watermark",
+          "category_status": "registration_or_platform_overlay",
           "samples": 10
         }
       ],
       "ocr_text": [
         "老婆"
       ],
-      "time_labels": [
-        "2026"
-      ],
+      "time_labels": [],
       "location_labels": [],
       "narration_labels": [],
       "speech_role": "unknown",
@@ -325,8 +323,8 @@
             0.7537,
             0.9865
           ],
-          "category": "time",
-          "category_status": "vlm_classified",
+          "category": "watermark",
+          "category_status": "registration_or_platform_overlay",
           "samples": 13
         },
         {
@@ -341,8 +339,8 @@
             0.6593,
             0.9896
           ],
-          "category": "unknown",
-          "category_status": "vlm_classified",
+          "category": "watermark",
+          "category_status": "registration_or_platform_overlay",
           "samples": 10
         },
         {
@@ -357,8 +355,8 @@
             0.937,
             0.9896
           ],
-          "category": "unknown",
-          "category_status": "vlm_classified",
+          "category": "watermark",
+          "category_status": "registration_or_platform_overlay",
           "samples": 10
         },
         {
@@ -373,8 +371,8 @@
             0.4907,
             0.9885
           ],
-          "category": "unknown",
-          "category_status": "vlm_classified",
+          "category": "watermark",
+          "category_status": "registration_or_platform_overlay",
           "samples": 10
         },
         {
@@ -397,9 +395,7 @@
       "ocr_text": [
         "你的饭给狗吃了"
       ],
-      "time_labels": [
-        "2026"
-      ],
+      "time_labels": [],
       "location_labels": [],
       "narration_labels": [],
       "speech_role": "unknown",
@@ -546,7 +542,7 @@
       ],
       "speaker_id": "SPK_01",
       "speaker_cluster_hint": "SPK_01",
-      "speaker_confidence": 0.557,
+      "speaker_confidence": 1.0,
       "speaker_status": "audio_clustered",
       "face_id": null,
       "character_name": null,
@@ -894,8 +890,7 @@
       "visible_face_ids": [
         "FACE_001",
         "FACE_004",
-        "FACE_005",
-        "FACE_006"
+        "FACE_005"
       ],
       "ocr_labels": [
         {
@@ -1320,8 +1315,8 @@
     {
       "index": 10,
       "start": 33.19,
-      "end": 35.71,
-      "text": "做最健康卫生的三餐今天",
+      "end": 35.19,
+      "text": "做最健康卫生的三餐",
       "words": [
         {
           "word": "做",
@@ -1385,18 +1380,10 @@
           "end": 35.19,
           "probability": 1.0,
           "asr_index": 9
-        },
-        {
-          "word": "今天",
-          "start": 35.19,
-          "end": 35.71,
-          "probability": 0.856,
-          "asr_index": 10
         }
       ],
       "source_asr_indices": [
-        9,
-        10
+        9
       ],
       "speaker_id": "SPK_01",
       "speaker_cluster_hint": "SPK_01",
@@ -1407,8 +1394,7 @@
       "identity_status": "unresolved",
       "identity_confidence": 0,
       "visible_face_ids": [
-        "FACE_001",
-        "FACE_002"
+        "FACE_001"
       ],
       "ocr_labels": [
         {
@@ -1462,10 +1448,17 @@
     },
     {
       "index": 11,
-      "start": 35.71,
+      "start": 35.19,
       "end": 37.21,
-      "text": "食材新鲜吗都是",
+      "text": "今天食材新鲜吗都是",
       "words": [
+        {
+          "word": "今天",
+          "start": 35.19,
+          "end": 35.71,
+          "probability": 0.856,
+          "asr_index": 10
+        },
         {
           "word": "食",
           "start": 35.71,
@@ -1513,8 +1506,8 @@
         10,
         11
       ],
-      "speaker_id": "SPK_03",
-      "speaker_cluster_hint": "SPK_03",
+      "speaker_id": "SPK_02",
+      "speaker_cluster_hint": "SPK_02",
       "speaker_confidence": 1.0,
       "speaker_status": "audio_clustered",
       "face_id": null,
@@ -1522,10 +1515,30 @@
       "identity_status": "unresolved",
       "identity_confidence": 0,
       "visible_face_ids": [
+        "FACE_001",
         "FACE_002"
       ],
-      "ocr_labels": [],
-      "ocr_text": [],
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0019",
+          "start": 33.25,
+          "end": 35.5,
+          "text": "给她做最健康卫生的三餐",
+          "confidence": 0.827,
+          "bbox": [
+            0.1259,
+            0.6365,
+            0.8685,
+            0.6885
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 9
+        }
+      ],
+      "ocr_text": [
+        "给她做最健康卫生的三餐"
+      ],
       "time_labels": [],
       "location_labels": [],
       "narration_labels": [],
@@ -1669,8 +1682,8 @@
     {
       "index": 13,
       "start": 38.13,
-      "end": 39.75,
-      "text": "菜市场买最新鲜的食材",
+      "end": 39.93,
+      "text": "菜市场买最新鲜的食材菜",
       "words": [
         {
           "word": "菜",
@@ -1741,10 +1754,18 @@
           "end": 39.75,
           "probability": 1.0,
           "asr_index": 12
+        },
+        {
+          "word": "菜",
+          "start": 39.75,
+          "end": 39.93,
+          "probability": 0.937,
+          "asr_index": 13
         }
       ],
       "source_asr_indices": [
-        12
+        12,
+        13
       ],
       "speaker_id": "SPK_01",
       "speaker_cluster_hint": "SPK_01",
@@ -1828,17 +1849,10 @@
     },
     {
       "index": 14,
-      "start": 39.75,
-      "end": 40.71,
-      "text": "菜市场洗了几遍",
+      "start": 39.93,
+      "end": 40.97,
+      "text": "市场洗了几遍三",
       "words": [
-        {
-          "word": "菜",
-          "start": 39.75,
-          "end": 39.93,
-          "probability": 0.937,
-          "asr_index": 13
-        },
         {
           "word": "市",
           "start": 39.93,
@@ -1880,13 +1894,21 @@
           "end": 40.71,
           "probability": 1.0,
           "asr_index": 13
+        },
+        {
+          "word": "三",
+          "start": 40.71,
+          "end": 40.97,
+          "probability": 0.446,
+          "asr_index": 14
         }
       ],
       "source_asr_indices": [
-        13
+        13,
+        14
       ],
-      "speaker_id": "SPK_03",
-      "speaker_cluster_hint": "SPK_03",
+      "speaker_id": "SPK_02",
+      "speaker_cluster_hint": "SPK_02",
       "speaker_confidence": 1.0,
       "speaker_status": "audio_clustered",
       "face_id": null,
@@ -1894,7 +1916,6 @@
       "identity_status": "unresolved",
       "identity_confidence": 0,
       "visible_face_ids": [
-        "FACE_001",
         "FACE_002"
       ],
       "ocr_labels": [
@@ -1951,17 +1972,10 @@
     },
     {
       "index": 15,
-      "start": 40.71,
+      "start": 40.97,
       "end": 41.81,
-      "text": "三遍还用",
+      "text": "遍还用",
       "words": [
-        {
-          "word": "三",
-          "start": 40.71,
-          "end": 40.97,
-          "probability": 0.446,
-          "asr_index": 14
-        },
         {
           "word": "遍",
           "start": 40.97,
@@ -1997,7 +2011,6 @@
       "identity_status": "unresolved",
       "identity_confidence": 0,
       "visible_face_ids": [
-        "FACE_002",
         "FACE_001"
       ],
       "ocr_labels": [
@@ -2046,27 +2059,21 @@
         "scene": "unknown",
         "speakers": [
           {
-            "description": "穿着蓝色衬衫，黑色头发。",
+            "description": "A man wearing a blue shirt.",
             "gender": "male",
-            "age_range": "unknown",
+            "age_range": "adult",
             "action": "standing"
           }
         ],
         "labels": [
           {
-            "label_id": "OCR_0021",
-            "text": "从莱市场买最新鲜的食材",
-            "bbox": [
-              0.1333,
-              0.6365,
-              0.8685,
-              0.6885
-            ],
+            "label_id": "OCR_0024",
+            "text": "浸泡了十五分钟",
             "category": "dialogue",
             "character_name": null
           }
         ],
-        "time": 39.83
+        "time": 42.9
       }
     },
     {
@@ -2419,8 +2426,8 @@
       "source_asr_indices": [
         16
       ],
-      "speaker_id": "SPK_03",
-      "speaker_cluster_hint": "SPK_03",
+      "speaker_id": "SPK_02",
+      "speaker_cluster_hint": "SPK_02",
       "speaker_confidence": 1.0,
       "speaker_status": "audio_clustered",
       "face_id": null,
@@ -2574,8 +2581,8 @@
         17,
         18
       ],
-      "speaker_id": "SPK_03",
-      "speaker_cluster_hint": "SPK_03",
+      "speaker_id": "SPK_02",
+      "speaker_cluster_hint": "SPK_02",
       "speaker_confidence": 1.0,
       "speaker_status": "audio_clustered",
       "face_id": null,
@@ -2730,8 +2737,8 @@
         18,
         19
       ],
-      "speaker_id": "SPK_03",
-      "speaker_cluster_hint": "SPK_03",
+      "speaker_id": "SPK_02",
+      "speaker_cluster_hint": "SPK_02",
       "speaker_confidence": 1.0,
       "speaker_status": "audio_clustered",
       "face_id": null,
@@ -2840,8 +2847,8 @@
       "source_asr_indices": [
         19
       ],
-      "speaker_id": "SPK_03",
-      "speaker_cluster_hint": "SPK_03",
+      "speaker_id": "SPK_02",
+      "speaker_cluster_hint": "SPK_02",
       "speaker_confidence": 1.0,
       "speaker_status": "audio_clustered",
       "face_id": null,
@@ -2948,8 +2955,8 @@
     {
       "index": 23,
       "start": 54.68,
-      "end": 55.4,
-      "text": "好 那",
+      "end": 56.54,
+      "text": "好 那你趁",
       "words": [
         {
           "word": "好",
@@ -2964,13 +2971,27 @@
           "end": 55.4,
           "probability": 0.621,
           "asr_index": 20
+        },
+        {
+          "word": "你",
+          "start": 55.56,
+          "end": 56.42,
+          "probability": 0.997,
+          "asr_index": 20
+        },
+        {
+          "word": "趁",
+          "start": 56.42,
+          "end": 56.54,
+          "probability": 1.0,
+          "asr_index": 20
         }
       ],
       "source_asr_indices": [
         20
       ],
-      "speaker_id": "SPK_02",
-      "speaker_cluster_hint": "SPK_02",
+      "speaker_id": "SPK_01",
+      "speaker_cluster_hint": "SPK_01",
       "speaker_confidence": 1.0,
       "speaker_status": "audio_clustered",
       "face_id": null,
@@ -2978,7 +2999,7 @@
       "identity_status": "unresolved",
       "identity_confidence": 0,
       "visible_face_ids": [
-        "FACE_011",
+        "FACE_007",
         "FACE_009",
         "FACE_001"
       ],
@@ -3062,70 +3083,7 @@
           "category": "unknown",
           "category_status": "review_required",
           "samples": 3
-        }
-      ],
-      "ocr_text": [],
-      "time_labels": [],
-      "location_labels": [],
-      "narration_labels": [],
-      "speech_role": "unknown",
-      "visual_context": {
-        "scene": "office",
-        "speakers": [
-          {
-            "description": "man wearing a blue shirt",
-            "gender": "male",
-            "age_range": "young adult",
-            "action": "looking down"
-          }
-        ],
-        "labels": [
-          {
-            "label_id": "1",
-            "text": "好",
-            "category": "dialogue",
-            "character_name": null
-          }
-        ],
-        "time": 55.16
-      }
-    },
-    {
-      "index": 24,
-      "start": 55.56,
-      "end": 56.54,
-      "text": "你趁",
-      "words": [
-        {
-          "word": "你",
-          "start": 55.56,
-          "end": 56.42,
-          "probability": 0.997,
-          "asr_index": 20
         },
-        {
-          "word": "趁",
-          "start": 56.42,
-          "end": 56.54,
-          "probability": 1.0,
-          "asr_index": 20
-        }
-      ],
-      "source_asr_indices": [
-        20
-      ],
-      "speaker_id": "SPK_01",
-      "speaker_cluster_hint": "SPK_01",
-      "speaker_confidence": 1.0,
-      "speaker_status": "audio_clustered",
-      "face_id": null,
-      "character_name": null,
-      "identity_status": "unresolved",
-      "identity_confidence": 0,
-      "visible_face_ids": [
-        "FACE_001"
-      ],
-      "ocr_labels": [
         {
           "label_id": "OCR_0046",
           "start": 56.5,
@@ -3172,7 +3130,7 @@
       }
     },
     {
-      "index": 25,
+      "index": 24,
       "start": 56.54,
       "end": 56.76,
       "text": "热吃",
@@ -3253,7 +3211,7 @@
       }
     },
     {
-      "index": 26,
+      "index": 25,
       "start": 57.5,
       "end": 58.62,
       "text": "凉了对胃不好",
@@ -3355,7 +3313,7 @@
       }
     },
     {
-      "index": 27,
+      "index": 26,
       "start": 62.6,
       "end": 63.48,
       "text": "严柴 你",
@@ -3453,7 +3411,7 @@
       }
     },
     {
-      "index": 28,
+      "index": 27,
       "start": 63.48,
       "end": 65.06,
       "text": "又去给瑶瑶送饭了真",
@@ -3630,7 +3588,7 @@
       }
     },
     {
-      "index": 29,
+      "index": 28,
       "start": 65.06,
       "end": 66.18,
       "text": "是辛苦你了照",
@@ -3745,7 +3703,7 @@
       }
     },
     {
-      "index": 30,
+      "index": 29,
       "start": 66.18,
       "end": 67.52,
       "text": "顾妻子只是",
@@ -3874,7 +3832,7 @@
       }
     },
     {
-      "index": 31,
+      "index": 30,
       "start": 67.52,
       "end": 68.74,
       "text": "我作为丈夫的责任",
@@ -3990,7 +3948,7 @@
       }
     },
     {
-      "index": 32,
+      "index": 31,
       "start": 69.6,
       "end": 70.78,
       "text": "当年要不是你",
@@ -4092,7 +4050,7 @@
       }
     },
     {
-      "index": 33,
+      "index": 32,
       "start": 71.18,
       "end": 73.42,
       "text": "与我们夏氏商业联姻我们",
@@ -4240,7 +4198,7 @@
       }
     },
     {
-      "index": 34,
+      "index": 33,
       "start": 73.42,
       "end": 74.52,
       "text": "夏氏集团早",
@@ -4376,7 +4334,7 @@
       }
     },
     {
-      "index": 35,
+      "index": 34,
       "start": 74.52,
       "end": 76.16,
       "text": "在三年前就破产了你",
@@ -4500,7 +4458,7 @@
       }
     },
     {
-      "index": 36,
+      "index": 35,
       "start": 76.16,
       "end": 78.2,
       "text": "谈谈陆氏集团继承人甘愿",
@@ -4663,7 +4621,7 @@
       }
     },
     {
-      "index": 37,
+      "index": 36,
       "start": 78.2,
       "end": 79.3,
       "text": "隐姓吗夏氏买民来我们",
@@ -4811,7 +4769,7 @@
       }
     },
     {
-      "index": 38,
+      "index": 37,
       "start": 79.3,
       "end": 80.52,
       "text": "公司做一个小职员",
@@ -4927,7 +4885,7 @@
       }
     },
     {
-      "index": 39,
+      "index": 38,
       "start": 80.92,
       "end": 81.28,
       "text": "一次",
@@ -5002,7 +4960,7 @@
       }
     },
     {
-      "index": 40,
+      "index": 39,
       "start": 81.28,
       "end": 83.0,
       "text": "次帮公司填窟窿我",
@@ -5139,7 +5097,7 @@
       }
     },
     {
-      "index": 41,
+      "index": 40,
       "start": 83.0,
       "end": 84.08,
       "text": "隐瞒身份一",
@@ -5272,7 +5230,7 @@
       }
     },
     {
-      "index": 42,
+      "index": 41,
       "start": 84.08,
       "end": 86.08,
       "text": "是不想让公司上下知道夏",
@@ -5428,7 +5386,7 @@
       }
     },
     {
-      "index": 43,
+      "index": 42,
       "start": 86.08,
       "end": 88.02,
       "text": "氏靠陆氏撑腰免得",
@@ -5570,7 +5528,7 @@
       }
     },
     {
-      "index": 44,
+      "index": 43,
       "start": 88.02,
       "end": 89.6,
       "text": "人心浮动二也是对",
@@ -5705,7 +5663,7 @@
       }
     },
     {
-      "index": 45,
+      "index": 44,
       "start": 89.6,
       "end": 91.16,
       "text": "明瑶的一种考验吧明",
@@ -5837,7 +5795,7 @@
       }
     },
     {
-      "index": 46,
+      "index": 45,
       "start": 91.16,
       "end": 92.0,
       "text": "瑶她不懂事",
@@ -5939,7 +5897,7 @@
       }
     },
     {
-      "index": 47,
+      "index": 46,
       "start": 92.72,
       "end": 93.08,
       "text": "我知道",
@@ -6014,7 +5972,7 @@
       }
     },
     {
-      "index": 48,
+      "index": 47,
       "start": 93.08,
       "end": 93.78,
       "text": "你的好",
@@ -6095,7 +6053,7 @@
       }
     },
     {
-      "index": 49,
+      "index": 48,
       "start": 94.2,
       "end": 95.22,
       "text": "我作为当爸的",
@@ -6227,7 +6185,7 @@
       }
     },
     {
-      "index": 50,
+      "index": 49,
       "start": 95.92,
       "end": 96.28,
       "text": "真的很",
@@ -6307,7 +6265,7 @@
       }
     },
     {
-      "index": 51,
+      "index": 50,
       "start": 96.28,
       "end": 97.2,
       "text": "感激你啊",
@@ -6406,7 +6364,7 @@
       }
     },
     {
-      "index": 52,
+      "index": 51,
       "start": 97.2,
       "end": 97.6,
       "text": "不用",
@@ -6486,7 +6444,7 @@
       }
     },
     {
-      "index": 53,
+      "index": 52,
       "start": 100.87,
       "end": 102.23,
       "text": "我车钥匙落在餐厅里",
@@ -6622,7 +6580,7 @@
       }
     },
     {
-      "index": 54,
+      "index": 53,
       "start": 102.81,
       "end": 103.71,
       "text": "我回去拿一下",
@@ -6727,26 +6685,26 @@
     {
       "id": "SPK_01",
       "ref_wav": "ref_SPK_01.wav",
-      "ref_start": 80.75,
+      "ref_start": 69.5,
       "duration_sec": 8.0,
       "reference_quality": "usable",
-      "embedding_window_count": 253
+      "embedding_window_count": 261
     },
     {
       "id": "SPK_02",
       "ref_wav": "ref_SPK_02.wav",
-      "ref_start": 54.5,
-      "duration_sec": 1.25,
-      "reference_quality": "short",
-      "embedding_window_count": 7
+      "ref_start": 44.25,
+      "duration_sec": 6.5,
+      "reference_quality": "usable",
+      "embedding_window_count": 37
     },
     {
       "id": "SPK_03",
       "ref_wav": "ref_SPK_03.wav",
-      "ref_start": 43.5,
-      "duration_sec": 7.25,
-      "reference_quality": "usable",
-      "embedding_window_count": 40
+      "ref_start": 43.75,
+      "duration_sec": 0.5,
+      "reference_quality": "short",
+      "embedding_window_count": 2
     }
   ],
   "speaker_turns": [
@@ -6754,119 +6712,119 @@
       "start": 1.25,
       "end": 7.75,
       "speaker_id": "SPK_01",
-      "confidence": 0.536
+      "confidence": 0.826
     },
     {
       "start": 8.25,
       "end": 8.75,
-      "speaker_id": "SPK_02",
-      "confidence": 0.99
+      "speaker_id": "SPK_01",
+      "confidence": 0.615
     },
     {
       "start": 21.25,
       "end": 22.75,
       "speaker_id": "SPK_01",
-      "confidence": 0.684
+      "confidence": 0.695
     },
     {
       "start": 23.5,
-      "end": 35.5,
+      "end": 35.25,
       "speaker_id": "SPK_01",
-      "confidence": 0.712
+      "confidence": 0.906
     },
     {
-      "start": 35.5,
-      "end": 37.25,
+      "start": 35.25,
+      "end": 37.0,
+      "speaker_id": "SPK_02",
+      "confidence": 0.558
+    },
+    {
+      "start": 37.0,
+      "end": 40.0,
+      "speaker_id": "SPK_01",
+      "confidence": 0.711
+    },
+    {
+      "start": 40.0,
+      "end": 41.0,
+      "speaker_id": "SPK_02",
+      "confidence": 0.99
+    },
+    {
+      "start": 41.0,
+      "end": 43.75,
+      "speaker_id": "SPK_01",
+      "confidence": 0.676
+    },
+    {
+      "start": 43.75,
+      "end": 44.25,
       "speaker_id": "SPK_03",
-      "confidence": 0.531
+      "confidence": 0.99
     },
     {
-      "start": 37.25,
-      "end": 39.75,
-      "speaker_id": "SPK_01",
-      "confidence": 0.823
-    },
-    {
-      "start": 39.75,
-      "end": 40.75,
-      "speaker_id": "SPK_03",
-      "confidence": 0.619
-    },
-    {
-      "start": 40.75,
-      "end": 43.5,
-      "speaker_id": "SPK_01",
-      "confidence": 0.777
-    },
-    {
-      "start": 43.5,
+      "start": 44.25,
       "end": 50.75,
-      "speaker_id": "SPK_03",
-      "confidence": 0.587
+      "speaker_id": "SPK_02",
+      "confidence": 0.96
     },
     {
       "start": 54.5,
-      "end": 55.75,
-      "speaker_id": "SPK_02",
-      "confidence": 0.921
-    },
-    {
-      "start": 55.75,
       "end": 56.75,
       "speaker_id": "SPK_01",
-      "confidence": 0.94
+      "confidence": 0.834
     },
     {
       "start": 57.5,
       "end": 58.75,
       "speaker_id": "SPK_01",
-      "confidence": 0.99
+      "confidence": 0.847
     },
     {
       "start": 62.5,
       "end": 68.75,
       "speaker_id": "SPK_01",
-      "confidence": 0.652
+      "confidence": 0.917
     },
     {
       "start": 69.5,
       "end": 80.5,
       "speaker_id": "SPK_01",
-      "confidence": 0.724
+      "confidence": 0.99
     },
     {
       "start": 80.75,
       "end": 92.0,
       "speaker_id": "SPK_01",
-      "confidence": 0.928
+      "confidence": 0.99
     },
     {
       "start": 92.5,
       "end": 95.25,
       "speaker_id": "SPK_01",
-      "confidence": 0.749
+      "confidence": 0.99
     },
     {
       "start": 95.75,
       "end": 97.75,
       "speaker_id": "SPK_01",
-      "confidence": 0.99
+      "confidence": 0.854
     },
     {
       "start": 100.75,
       "end": 102.25,
       "speaker_id": "SPK_01",
-      "confidence": 0.585
+      "confidence": 0.788
     },
     {
       "start": 102.75,
       "end": 103.75,
       "speaker_id": "SPK_01",
-      "confidence": 0.511
+      "confidence": 0.99
     }
   ],
   "diarization": {
-    "model": "microsoft/wavlm-base-plus-sv",
+    "model": "speechbrain/spkrec-ecapa-voxceleb",
     "clustering_mode": "operator_constrained",
     "automatic_count_diagnostics": []
   },
@@ -9188,157 +9146,175 @@
   "face_registry": [
     {
       "face_id": "FACE_001",
-      "samples": 230,
+      "samples": 235,
       "thumbnail": "FACE_001.jpg",
       "first_seen": 0.0,
-      "last_seen": 119.0
+      "last_seen": 119.0,
+      "track_aliases": [
+        "FACE_001",
+        "FACE_006",
+        "FACE_016"
+      ],
+      "reconciliation_status": "embedding_heuristic"
     },
     {
       "face_id": "FACE_002",
       "samples": 130,
       "thumbnail": "FACE_002.jpg",
       "first_seen": 1.0,
-      "last_seen": 122.5
+      "last_seen": 122.5,
+      "track_aliases": [
+        "FACE_002"
+      ],
+      "reconciliation_status": "embedding_heuristic"
     },
     {
       "face_id": "FACE_003",
       "samples": 2,
       "thumbnail": "FACE_003.jpg",
       "first_seen": 20.0,
-      "last_seen": 20.0
+      "last_seen": 20.0,
+      "track_aliases": [
+        "FACE_003"
+      ],
+      "reconciliation_status": "embedding_heuristic"
     },
     {
       "face_id": "FACE_004",
-      "samples": 5,
+      "samples": 7,
       "thumbnail": "FACE_004.jpg",
       "first_seen": 26.5,
-      "last_seen": 27.25
+      "last_seen": 54.25,
+      "track_aliases": [
+        "FACE_004",
+        "FACE_014"
+      ],
+      "reconciliation_status": "embedding_heuristic"
     },
     {
       "face_id": "FACE_005",
       "samples": 2,
       "thumbnail": "FACE_005.jpg",
       "first_seen": 26.5,
-      "last_seen": 26.5
-    },
-    {
-      "face_id": "FACE_006",
-      "samples": 2,
-      "thumbnail": "FACE_006.jpg",
-      "first_seen": 28.5,
-      "last_seen": 28.5
+      "last_seen": 26.5,
+      "track_aliases": [
+        "FACE_005"
+      ],
+      "reconciliation_status": "embedding_heuristic"
     },
     {
       "face_id": "FACE_007",
-      "samples": 8,
+      "samples": 13,
       "thumbnail": "FACE_007.jpg",
       "first_seen": 51.0,
-      "last_seen": 54.5
+      "last_seen": 54.75,
+      "track_aliases": [
+        "FACE_007",
+        "FACE_011"
+      ],
+      "reconciliation_status": "embedding_heuristic"
     },
     {
       "face_id": "FACE_008",
-      "samples": 8,
+      "samples": 11,
       "thumbnail": "FACE_008.jpg",
       "first_seen": 51.0,
-      "last_seen": 52.5
+      "last_seen": 54.25,
+      "track_aliases": [
+        "FACE_008",
+        "FACE_013"
+      ],
+      "reconciliation_status": "embedding_heuristic"
     },
     {
       "face_id": "FACE_009",
       "samples": 12,
       "thumbnail": "FACE_009.jpg",
       "first_seen": 51.0,
-      "last_seen": 54.75
+      "last_seen": 54.75,
+      "track_aliases": [
+        "FACE_009"
+      ],
+      "reconciliation_status": "embedding_heuristic"
     },
     {
-      "face_id": "FACE_010",
-      "samples": 8,
-      "thumbnail": "FACE_010.jpg",
+      "face_id": "FACE_021",
+      "samples": 25,
+      "thumbnail": "FACE_021.jpg",
       "first_seen": 51.0,
-      "last_seen": 52.5
-    },
-    {
-      "face_id": "FACE_011",
-      "samples": 5,
-      "thumbnail": "FACE_011.jpg",
-      "first_seen": 52.25,
-      "last_seen": 54.75
+      "last_seen": 122.5,
+      "track_aliases": [
+        "FACE_010",
+        "FACE_021"
+      ],
+      "reconciliation_status": "embedding_heuristic"
     },
     {
       "face_id": "FACE_012",
       "samples": 2,
       "thumbnail": "FACE_012.jpg",
       "first_seen": 54.0,
-      "last_seen": 54.0
-    },
-    {
-      "face_id": "FACE_013",
-      "samples": 3,
-      "thumbnail": "FACE_013.jpg",
-      "first_seen": 54.0,
-      "last_seen": 54.25
-    },
-    {
-      "face_id": "FACE_014",
-      "samples": 2,
-      "thumbnail": "FACE_014.jpg",
-      "first_seen": 54.25,
-      "last_seen": 54.25
+      "last_seen": 54.0,
+      "track_aliases": [
+        "FACE_012"
+      ],
+      "reconciliation_status": "embedding_heuristic"
     },
     {
       "face_id": "FACE_015",
-      "samples": 4,
+      "samples": 6,
       "thumbnail": "FACE_015.jpg",
       "first_seen": 59.75,
-      "last_seen": 107.0
-    },
-    {
-      "face_id": "FACE_016",
-      "samples": 3,
-      "thumbnail": "FACE_016.jpg",
-      "first_seen": 61.25,
-      "last_seen": 107.25
+      "last_seen": 107.0,
+      "track_aliases": [
+        "FACE_015",
+        "FACE_019"
+      ],
+      "reconciliation_status": "embedding_heuristic"
     },
     {
       "face_id": "FACE_017",
       "samples": 70,
       "thumbnail": "FACE_017.jpg",
       "first_seen": 62.25,
-      "last_seen": 105.0
+      "last_seen": 105.0,
+      "track_aliases": [
+        "FACE_017"
+      ],
+      "reconciliation_status": "embedding_heuristic"
     },
     {
       "face_id": "FACE_018",
       "samples": 10,
       "thumbnail": "FACE_018.jpg",
       "first_seen": 80.75,
-      "last_seen": 82.75
-    },
-    {
-      "face_id": "FACE_019",
-      "samples": 2,
-      "thumbnail": "FACE_019.jpg",
-      "first_seen": 105.75,
-      "last_seen": 105.75
+      "last_seen": 82.75,
+      "track_aliases": [
+        "FACE_018"
+      ],
+      "reconciliation_status": "embedding_heuristic"
     },
     {
       "face_id": "FACE_020",
       "samples": 15,
       "thumbnail": "FACE_020.jpg",
       "first_seen": 108.75,
-      "last_seen": 115.5
-    },
-    {
-      "face_id": "FACE_021",
-      "samples": 17,
-      "thumbnail": "FACE_021.jpg",
-      "first_seen": 113.5,
-      "last_seen": 122.5
+      "last_seen": 115.5,
+      "track_aliases": [
+        "FACE_020"
+      ],
+      "reconciliation_status": "embedding_heuristic"
     },
     {
       "face_id": "FACE_022",
       "samples": 2,
       "thumbnail": "FACE_022.jpg",
       "first_seen": 115.75,
-      "last_seen": 115.75
+      "last_seen": 115.75,
+      "track_aliases": [
+        "FACE_022"
+      ],
+      "reconciliation_status": "embedding_heuristic"
     }
   ],
   "face_timeline": [
@@ -11120,7 +11096,7 @@
       "time": 28.5,
       "faces": [
         {
-          "face_id": "FACE_006",
+          "face_id": "FACE_001",
           "bbox": [
             0.4143,
             0.1768,
@@ -12533,7 +12509,7 @@
           "recognition_similarity": 0.2707
         },
         {
-          "face_id": "FACE_010",
+          "face_id": "FACE_021",
           "bbox": [
             0.2269,
             0.3204,
@@ -12582,7 +12558,7 @@
           "recognition_similarity": 0.6199
         },
         {
-          "face_id": "FACE_010",
+          "face_id": "FACE_021",
           "bbox": [
             0.2403,
             0.326,
@@ -12631,7 +12607,7 @@
           "recognition_similarity": 0.7941
         },
         {
-          "face_id": "FACE_010",
+          "face_id": "FACE_021",
           "bbox": [
             0.2383,
             0.3198,
@@ -12680,7 +12656,7 @@
           "recognition_similarity": 0.883
         },
         {
-          "face_id": "FACE_010",
+          "face_id": "FACE_021",
           "bbox": [
             0.2429,
             0.32,
@@ -12718,7 +12694,7 @@
           "recognition_similarity": 0.6561
         },
         {
-          "face_id": "FACE_010",
+          "face_id": "FACE_021",
           "bbox": [
             0.2421,
             0.3175,
@@ -12756,7 +12732,7 @@
           "recognition_similarity": 0.5398
         },
         {
-          "face_id": "FACE_011",
+          "face_id": "FACE_007",
           "bbox": [
             0.5999,
             0.2988,
@@ -12767,7 +12743,7 @@
           "recognition_similarity": 0.3922
         },
         {
-          "face_id": "FACE_010",
+          "face_id": "FACE_021",
           "bbox": [
             0.2233,
             0.3121,
@@ -12805,7 +12781,7 @@
           "recognition_similarity": 0.5748
         },
         {
-          "face_id": "FACE_011",
+          "face_id": "FACE_007",
           "bbox": [
             0.6008,
             0.2995,
@@ -12827,7 +12803,7 @@
           "recognition_similarity": 0.6002
         },
         {
-          "face_id": "FACE_010",
+          "face_id": "FACE_021",
           "bbox": [
             0.2283,
             0.3103,
@@ -12934,7 +12910,7 @@
           "recognition_similarity": 0.4549
         },
         {
-          "face_id": "FACE_013",
+          "face_id": "FACE_008",
           "bbox": [
             0.4834,
             0.3388,
@@ -12956,7 +12932,7 @@
           "recognition_similarity": 0.6635
         },
         {
-          "face_id": "FACE_011",
+          "face_id": "FACE_007",
           "bbox": [
             0.6185,
             0.2994,
@@ -12983,7 +12959,7 @@
           "recognition_similarity": 0.5937
         },
         {
-          "face_id": "FACE_013",
+          "face_id": "FACE_008",
           "bbox": [
             0.4959,
             0.3612,
@@ -13005,7 +12981,7 @@
           "recognition_similarity": 0.4802
         },
         {
-          "face_id": "FACE_014",
+          "face_id": "FACE_004",
           "bbox": [
             0.2234,
             0.3299,
@@ -13048,7 +13024,7 @@
       "time": 54.75,
       "faces": [
         {
-          "face_id": "FACE_011",
+          "face_id": "FACE_007",
           "bbox": [
             0.653,
             0.2946,
@@ -13427,7 +13403,7 @@
       "time": 61.25,
       "faces": [
         {
-          "face_id": "FACE_016",
+          "face_id": "FACE_001",
           "bbox": [
             0.7275,
             0.3523,
@@ -16194,7 +16170,7 @@
       "time": 105.75,
       "faces": [
         {
-          "face_id": "FACE_019",
+          "face_id": "FACE_015",
           "bbox": [
             0.5758,
             0.3122,
@@ -16242,7 +16218,7 @@
       "time": 107.25,
       "faces": [
         {
-          "face_id": "FACE_016",
+          "face_id": "FACE_001",
           "bbox": [
             0.5014,
             0.2259,
@@ -17483,17 +17459,17 @@
     }
   ],
   "quality": {
-    "dialogue_count": 55,
+    "dialogue_count": 54,
     "expected_dialogue_count": 55,
-    "dialogue_count_delta": 0,
+    "dialogue_count_delta": -1,
     "speaker_count": 3,
     "expected_speaker_count": 3,
     "speaker_count_mode": "operator_constrained",
     "speaker_count_is_independent_validation": false,
     "unresolved_speaker_lines": 0,
-    "unresolved_face_lines": 55,
-    "unnamed_lines": 55,
-    "review_required": false,
+    "unresolved_face_lines": 54,
+    "unnamed_lines": 54,
+    "review_required": true,
     "accuracy_status": "not_measured_without_timestamped_ground_truth",
     "warnings": [
       "Matching counts alone does not establish correct dialogue, speaker, or face attribution.",
@@ -17501,7 +17477,7 @@
     ],
     "visual_enrichment_status": "complete",
     "ocr_label_count": 72,
-    "face_count": 22
+    "face_count": 15
   },
   "ocr_timeline": [
     {
@@ -17516,8 +17492,8 @@
         0.6593,
         0.9896
       ],
-      "category": "unknown",
-      "category_status": "review_required",
+      "category": "watermark",
+      "category_status": "registration_or_platform_overlay",
       "samples": 2
     },
     {
@@ -17532,8 +17508,8 @@
         0.937,
         0.9896
       ],
-      "category": "unknown",
-      "category_status": "review_required",
+      "category": "watermark",
+      "category_status": "registration_or_platform_overlay",
       "samples": 1
     },
     {
@@ -17548,8 +17524,8 @@
         0.4907,
         0.9885
       ],
-      "category": "unknown",
-      "category_status": "review_required",
+      "category": "watermark",
+      "category_status": "registration_or_platform_overlay",
       "samples": 2
     },
     {
@@ -17564,8 +17540,8 @@
         0.7537,
         0.9865
       ],
-      "category": "unknown",
-      "category_status": "review_required",
+      "category": "watermark",
+      "category_status": "registration_or_platform_overlay",
       "samples": 1
     },
     {
@@ -17580,8 +17556,8 @@
         0.9352,
         0.9885
       ],
-      "category": "unknown",
-      "category_status": "review_required",
+      "category": "watermark",
+      "category_status": "registration_or_platform_overlay",
       "samples": 1
     },
     {
@@ -17596,8 +17572,8 @@
         0.7537,
         0.9865
       ],
-      "category": "time",
-      "category_status": "vlm_classified",
+      "category": "watermark",
+      "category_status": "registration_or_platform_overlay",
       "samples": 13
     },
     {
@@ -17628,8 +17604,8 @@
         0.6593,
         0.9896
       ],
-      "category": "unknown",
-      "category_status": "vlm_classified",
+      "category": "watermark",
+      "category_status": "registration_or_platform_overlay",
       "samples": 10
     },
     {
@@ -17644,8 +17620,8 @@
         0.937,
         0.9896
       ],
-      "category": "unknown",
-      "category_status": "vlm_classified",
+      "category": "watermark",
+      "category_status": "registration_or_platform_overlay",
       "samples": 10
     },
     {
@@ -17660,8 +17636,8 @@
         0.4907,
         0.9885
       ],
-      "category": "unknown",
-      "category_status": "vlm_classified",
+      "category": "watermark",
+      "category_status": "registration_or_platform_overlay",
       "samples": 10
     },
     {
