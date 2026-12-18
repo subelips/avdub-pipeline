@@ -1,7 +1,7 @@
 {
   "_comment": "LIVE state file on branch pipeline-state. Edited by core/github_sync.py via GitHub Contents API.",
   "version": 1,
-  "updated_at": "2026-12-18T02:56:22Z",
+  "updated_at": "2026-12-18T02:57:32Z",
   "jobs": {
     "demo_001": {
       "job_id": "demo_001",
@@ -94,8 +94,8 @@
         ]
       },
       "error": null,
-      "status": "QUEUED",
-      "updated_at": "2026-12-18T02:56:22Z",
+      "status": "PERCEPTION_RUNNING",
+      "updated_at": "2026-12-18T02:57:32Z",
       "scripts": {
         "perception_raw": "state/jobs/e2e-character-lock/perception_raw.json"
       },
@@ -135,6 +135,12 @@
           "status": "QUEUED",
           "at": "2026-12-18T02:56:22Z",
           "message": "Retry with cached ASR/stems/OCR/scenes; improve audio speakers and reconcile face tracks"
+        },
+        {
+          "phase": 1,
+          "status": "PERCEPTION_RUNNING",
+          "at": "2026-12-18T02:57:32Z",
+          "message": "Perception phase started on 2x T4"
         }
       ],
       "detected_language": "zh",
