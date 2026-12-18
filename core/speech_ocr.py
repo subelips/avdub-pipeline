@@ -134,6 +134,7 @@ Every span remains inside its speech window, and labels never bridge silence.
                  "sampled_timestamps": [], "outside_speech_frames": 0,
                  "failed_frame_reads": 0, "rejected_outside_speech_frames": 0,
                  "model_initialized": False, "use_gpu_requested": use_gpu,
+                 "paddle_backend": "paddlepaddle",
                  "silent_screen_labels_may_be_missed": True,
                  "overlay_timestamps_are_sampled_evidence": True,
                  "timestamp_source": media["timestamp_source"],

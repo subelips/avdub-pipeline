@@ -68,7 +68,16 @@ def build(root: Path, output_dir: Path, job_id: str, reviewed_manifest: Path) ->
     requirements = []
     for req in ["core/requirements.txt", "perception/requirements.txt",
                 "translation/requirements.txt", "synthesis/requirements.txt"]:
-        requirements.append((root / req).read_text(encoding="utf-8").strip())
+        text = (root / req).read_text(encoding="utf-8").strip()
+        if req.endswith("perception/requirements.txt"):
+            # Kaggle now ships Python 3.13, where paddlepaddle-gpu 2.6.2 and
+            # numpy<2 have no wheels. PaddleOCR 2.9.1's 2.x API works with
+            # paddlepaddle 3.2.0 (CPU) and numpy 2.x (verified locally end to end).
+            # OCR is ASR-gated over a few hundred frames, so CPU is acceptable.
+            text = text.replace("numpy>=1.26.4,<2", "numpy>=1.26.4")
+            text = text.replace("paddlepaddle-gpu==2.6.2", "paddlepaddle==3.2.0")
+            text += "\nsetuptools>=68"
+        requirements.append(text)
     embedded["requirements.txt"] = ("\n".join(requirements) + "\n").encode("utf-8")
     embedded["perception_vision_reviewed_manifest.json"] = reviewed_manifest.read_bytes()
 
@@ -79,6 +88,8 @@ def build(root: Path, output_dir: Path, job_id: str, reviewed_manifest: Path) ->
     runtime_env["JOB_ID"] = job_id
     runtime_env.setdefault("WORK_DIR", "/tmp/pipeline")
     runtime_env.setdefault("STATE_BRANCH", "pipeline-state")
+    # Python 3.13 Kaggle images have no paddlepaddle-gpu wheel; run DB OCR on CPU.
+    runtime_env["OCR_USE_GPU"] = "false"
 
     files_blob = _b64(json.dumps({p: _b64(b) for p, b in embedded.items()}).encode("utf-8"))
     env_blob = _b64(json.dumps(runtime_env).encode("utf-8"))
