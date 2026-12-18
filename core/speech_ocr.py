@@ -85,6 +85,11 @@ class PaddleDBReader:
                        "show_log": False, "enable_mkldnn": False,
                        "drop_score": 0.0}
         if engine is None:
+            # PaddleOCR 2.9.1 -> imgaug uses np.sctypes, removed in numpy 2.x.
+            # Restore that alias so we can keep Kaggle's self-consistent numpy 2
+            # stack instead of downgrading numpy into a broken mixed install.
+            from .numpy_compat import ensure_numpy1_aliases
+            ensure_numpy1_aliases()
             from paddleocr import PaddleOCR
             engine = PaddleOCR(**self.config)
         self.engine = engine
