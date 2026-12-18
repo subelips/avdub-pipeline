@@ -30,7 +30,11 @@ flowchart LR
 | **translation** | Qwen2.5-7B-Instruct — contextual Vietnamese translation; locked speaker/face IDs | Same model, remaining dialogue lines | `dub_script.json` |
 | **synthesis** | VieNeu-TTS v3 Turbo — `add_voice()` cache embedding → `infer_batch()` (index chẵn) | VieNeu-TTS v3 Turbo (index lẻ) | `final_dubbed_<job_id>.mp4` |
 
-FFmpeg runs on CPU. Complete-speech timing planning borrows available silence, flags playback above the preferred 1.25× rate, and rejects infeasible speech rather than truncating words. Background ducking and loudness normalization precede muxing.
+FFmpeg runs on CPU. Complete-speech timing planning borrows available silence, flags playback above the preferred 1.25× rate, and rejects infeasible speech rather than truncating words. Background ducking and loudness normalization precede muxing. TTS clips are written at a fixed 48 kHz and the filter graph asserts 48 kHz with `aformat` rather than `aresample` (resampling an already-48k clip through `aresample` produced silence and was removed).
+
+### Integrity gates (fail closed)
+
+Perception refuses to hand off and every later stage re-checks: no overlapping/empty dialogue, all ASR words preserved inside their cues, no unresolved speaker/face/name, no transcript or narration flags, no OCR frame/sampling failures, and no identity-registry conflicts. Translation rejects source-language fallback, markup, and changed speakers; a noncommercial NLLB fallback requires explicit `ALLOW_NONCOMMERCIAL_MT_FALLBACK=true`. Synthesis verifies a SHA-256 fingerprint of the upstream perception state, exact per-clip TTS coverage and duration, speaker-specific references, and complete speech in the timeline before publishing. Model-free and FFmpeg CPU regressions run in `.github/workflows/integrity_tests.yml`. These checks establish structural integrity, **not** semantic or identity accuracy.
 
 ### PaddleOCR DB + ASR-only OCR
 

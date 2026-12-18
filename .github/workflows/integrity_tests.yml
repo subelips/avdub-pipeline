@@ -1,0 +1,27 @@
+name: Pipeline integrity tests
+on:
+  push:
+    branches: [main]
+    paths: ['core/**', 'perception/**', 'translation/**', 'synthesis/**', 'tests/**', '.github/workflows/integrity_tests.yml']
+  pull_request:
+    paths: ['core/**', 'perception/**', 'translation/**', 'synthesis/**', 'tests/**', '.github/workflows/integrity_tests.yml']
+permissions:
+  contents: read
+jobs:
+  cpu-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU test dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg libsndfile1
+          python -m pip install 'numpy==1.26.4' 'opencv-python-headless==4.10.0.84' 'scipy>=1.13,<2' 'soundfile>=0.12' requests
+      - name: Run model-free and FFmpeg regressions
+        run: python -m unittest discover -s tests -v
+      - name: Check whitespace
+        run: git diff --check

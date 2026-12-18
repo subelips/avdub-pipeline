@@ -68,6 +68,10 @@ def _truncate_words(text: str, limit: int) -> str:
 def build_speaker_registry(perception: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Preserve upstream audio identities; never merge voices by visual prose."""
     evidence = {r["speaker_id"]: r for r in perception.get("speaker_registry", [])}
+    clusters = perception.get("speaker_clusters", [])
+    ids = [c["id"] for c in clusters]
+    if len(set(ids)) != len(ids) or len(evidence) != len(perception.get("speaker_registry", [])):
+        raise ValueError("Duplicate speaker registry or cluster IDs")
     registry = []
     for cluster in perception.get("speaker_clusters", []):
         sid = cluster["id"]
@@ -134,9 +138,11 @@ def worker_translate(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, 
             raw = tokenizer.decode(generated[0, inputs["input_ids"].shape[1]:], skip_special_tokens=True)
             try:
                 parsed = json.loads(raw[raw.find("{"):raw.rfind("}") + 1])
-                vi = str(parsed.get("text_vi", "")).strip()
-                if not vi or re.search(r"[\u4e00-\u9fff]", vi):
-                    raise ValueError("Missing or non-Vietnamese translation")
+                if not isinstance(parsed, dict) or type(parsed.get("index")) is not int or parsed["index"] != seg["index"]:
+                    raise ValueError("Model returned a different or missing dialogue index")
+                vi = parsed.get("text_vi")
+                from core.translation_validation import validate_translation_coverage
+                validate_translation_coverage([seg], [{"index": seg["index"], "speaker_id": seg["speaker_id"], "text_vi": vi}])
                 item = parsed
                 break
             except (ValueError, TypeError):
@@ -154,7 +160,9 @@ def worker_translate(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, 
             if vi and not re.search(r"[\u4e00-\u9fff]", vi) and "{" not in vi:
                 item = {"text_vi": vi, "source_corrected": seg["text"], "emotion_tag": "[]"}
             else:
-                logger.warning("Mixed-script Qwen output for dialogue %s; using actual MT fallback", seg["index"])
+                if not cfg.get("allow_noncommercial_mt_fallback", False):
+                    raise RuntimeError(f"Translation failed for dialogue {seg['index']}; NLLB fallback requires explicit noncommercial opt-in")
+                logger.warning("Mixed-script Qwen output for dialogue %s; using opted-in noncommercial MT fallback", seg["index"])
                 if fallback_model is None:
                     from transformers import AutoModelForSeq2SeqLM
                     fallback_tokenizer = AutoTokenizer.from_pretrained("facebook/nllb-200-distilled-600M", src_lang="zho_Hans")
@@ -167,10 +175,18 @@ def worker_translate(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, 
                     logger.error("Invalid MT output for dialogue %s: %r", seg["index"], vi[:400])
                     raise RuntimeError(f"Translation failed for dialogue {seg['index']}; refusing source-language fallback")
                 item = {"text_vi": vi, "source_corrected": seg["text"], "emotion_tag": "[]", "fallback_model": "facebook/nllb-200-distilled-600M"}
-        vi = str(item["text_vi"]).strip()
-        # Do not silently truncate meaning. Mark over-budget lines for review.
+        from core.translation_validation import validate_translation_coverage
+        from core.identity import normalized
+        validate_translation_coverage([seg], [{"index": seg["index"], "speaker_id": seg["speaker_id"], "text_vi": item["text_vi"]}])
+        vi = item["text_vi"].strip()
+        proposal = item.get("source_corrected") or seg["text"]
+        if not isinstance(proposal, str):
+            raise ValueError("Source correction must be text")
+        # Model corrections remain proposals; no automatic semantic edits.
+        correction_review = normalized(proposal) != normalized(seg["text"])
         results.append({"index": seg["index"], "speaker_id": seg["speaker_id"], "text_vi": vi,
-            "source_corrected": str(item.get("source_corrected") or seg["text"]),
+            "source_corrected": seg["text"], "source_correction_proposed": proposal,
+            "source_correction_review_required": correction_review,
             "emotion_tag": str(item.get("emotion_tag") or "[]"), "max_chars": max_chars,
             "over_budget": len(vi) > max_chars, "translation_status": "translated",
             "fallback_model": item.get("fallback_model")})
@@ -202,8 +218,14 @@ def run(job_id: str, settings: Settings) -> None:
         if not perception:
             raise FileNotFoundError(f"Missing upstream script {perception_path}")
 
-        registry = build_speaker_registry(perception)
+        from core.pipeline_validation import require_review_clear, validate_timeline, perception_fingerprint
+        require_review_clear(perception)
         segments = perception.get("segments") or []
+        validate_timeline(segments, float(perception["duration_sec"]))
+        registry = build_speaker_registry(perception)
+        known = {entry["speaker_id"] for entry in registry}
+        if any(s.get("speaker_id") not in known for s in segments) or any(not r["ref_wavs"] for r in registry):
+            raise ValueError("Source speakers must have registered, speaker-specific voice references")
         if any(not s.get("speaker_id") for s in segments):
             raise ValueError("Unresolved audio speakers require review before voice cloning")
         logger.info("Built registry: %s", [e["speaker_id"] for e in registry])
@@ -224,6 +246,7 @@ def run(job_id: str, settings: Settings) -> None:
                 translation_model=os.environ.get("TRANSLATION_MODEL", "Qwen/Qwen2.5-7B-Instruct"),
                 max_chars_per_line=settings.max_chars_per_line,
                 chars_per_second=settings.chars_per_second,
+                allow_noncommercial_mt_fallback=os.environ.get("ALLOW_NONCOMMERCIAL_MT_FALLBACK", "false").lower() == "true",
             )
             from core.translation_validation import validate_translation_coverage
             lines_by_index = validate_translation_coverage(segments, translated)
@@ -262,10 +285,12 @@ def run(job_id: str, settings: Settings) -> None:
                     "translation_status": t.get("translation_status"),
                     "fallback_model": t.get("fallback_model"),
                     "over_budget": t.get("over_budget", False),
+                    "source_correction_proposed": t.get("source_correction_proposed"),
+                    "source_correction_review_required": t.get("source_correction_review_required", False),
                     "ref_wav": ref_by_speaker.get(speaker, ""),
-                    "start": round(start, 3),
-                    "end": round(end, 3),
-                    "target_duration": round(end - start, 3),
+                    "start": start,
+                    "end": end,
+                    "target_duration": end - start,
                     "text_vi": t["text_vi"],
                     "source_corrected": t.get("source_corrected") or seg.get("text", ""),
                     "emotion_tag": t.get("emotion_tag") or "[]",
@@ -276,6 +301,7 @@ def run(job_id: str, settings: Settings) -> None:
             "job_id": job_id,
             "created_at": utcnow_iso(),
             "target_language": "vi",
+            "perception_fingerprint": perception_fingerprint(perception),
             "speaker_registry": registry,
             "face_registry": perception.get("face_registry", []),
             "ocr_timeline": perception.get("ocr_timeline", []),
@@ -294,6 +320,13 @@ def run(job_id: str, settings: Settings) -> None:
                 "limit": settings.max_chars_per_line,
             },
         }
+        review_reasons = []
+        if any(x["over_budget"] for x in dub_lines):
+            review_reasons.append("translation_over_budget")
+        if any(x["source_correction_review_required"] for x in dub_lines):
+            review_reasons.append("unreviewed_source_correction")
+        script.update(review_required=bool(review_reasons), review_reasons=review_reasons)
+        script["quality"]["accuracy_status"] = "not_measured_without_reviewed_reference_translation"
         (work / "dub_script.json").write_text(
             json.dumps(script, ensure_ascii=False, indent=2), encoding="utf-8"
         )
@@ -306,11 +339,16 @@ def run(job_id: str, settings: Settings) -> None:
                 "scripts": {"dub_script": script_path},
                 "speaker_registry": registry,
                 "dub_line_count": len(dub_lines),
+                "review_required": bool(review_reasons),
+                "review_reasons": review_reasons,
             },
             phase=PHASE,
             status=STATUS_TRANSLATION_COMPLETED,
             message=f"Translation phase complete: {len(dub_lines)} lines, {len(registry)} speakers",
         )
+        if review_reasons:
+            tg.phase_completed(PHASE, job_id, "Translation draft saved; review required before synthesis")
+            return
         gh.send_dispatch(
             DONE_EVENTS[PHASE],
             {

@@ -92,7 +92,7 @@ def refine_aligned(segments: list[dict], turns: list[dict], cues: list[dict]) ->
         sid = ranked[0] if ranked else None
         first, last = group[0]["aligned_word_index"], group[-1]["aligned_word_index"] + 1
         evidence = [s for s in spans if s["word_start"] < last and s["word_end"] > first]
-        out.append({"index": len(out), "start": group[0]["start"], "end": max(group[-1]["end"], group[0]["start"] + 0.1),
+        out.append({"index": len(out), "start": group[0]["start"], "end": max(w["end"] for w in group),
                     "text": "".join(w["word"] for w in group).strip(), "words": group,
                     "source_asr_indices": sorted({w["asr_index"] for w in group}),
                     "speaker_id": sid, "speaker_cluster_hint": sid,

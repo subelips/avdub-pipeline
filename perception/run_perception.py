@@ -450,6 +450,10 @@ def run(job_id: str, settings: Settings) -> None:
             refined = refine_dialogue(audio_res["segments"], audio_res["speaker_turns"], visual_res["ocr_timeline"])
             merged_segments, registry = fuse_identities(refined, visual_res["face_registry"],
                 visual_res["face_timeline"], visual_res["ocr_timeline"], visual_res["visual_timeline"])
+        from core.pipeline_validation import validate_timeline, validate_word_preservation, perception_review_reasons
+        duration = visual_res["video_duration_sec"]
+        validate_timeline(merged_segments, duration)
+        integrity = validate_word_preservation(audio_res["segments"], merged_segments)
         for seg in merged_segments:
             mid = (seg["start"] + seg["end"]) / 2
             seg["visual_context"] = min(visual_res["visual_timeline"], key=lambda v: abs(v["time"] - mid), default={})
@@ -467,11 +471,13 @@ def run(job_id: str, settings: Settings) -> None:
         quality["ocr_outside_speech_frames"] = visual_res["ocr_sampling"]["outside_speech_frames"]
         quality["silent_screen_labels_may_be_missed"] = True
         quality["face_count"] = len(visual_res["face_registry"])
+        quality.update(integrity)
+        quality["speaker_count_delta"] = len(registry) - job["expected_speakers"] if job.get("expected_speakers") is not None else None
         perception_doc = {
             "job_id": job_id,
             "created_at": utcnow_iso(),
             "language_detected": audio_res["language"],
-            "duration_sec": audio_res["duration_sec"] or visual_res["video_duration_sec"],
+            "duration_sec": duration,
             "segments": merged_segments,
             "speaker_clusters": audio_res["speaker_clusters"],
             "speaker_turns": audio_res["speaker_turns"],
@@ -490,6 +496,12 @@ def run(job_id: str, settings: Settings) -> None:
                 "reference_wavs": [c["ref_wav"] for c in audio_res["speaker_clusters"]],
             },
         }
+        if reviewed:
+            perception_doc["reviewed_character_evidence"] = reviewed
+        reasons = perception_review_reasons(perception_doc)
+        perception_doc.update(review_required=bool(reasons), review_reasons=reasons)
+        quality["review_required"] = bool(reasons)
+        quality["review_reasons"] = reasons
         local_json = work / "perception_raw.json"
         local_json.write_text(json.dumps(perception_doc, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -516,6 +528,8 @@ def run(job_id: str, settings: Settings) -> None:
                 "speaker_count": len(audio_res["speaker_clusters"]),
                 "dialogue_count": len(merged_segments),
                 "perception_quality": quality,
+                "review_required": bool(reasons),
+                "review_reasons": reasons,
                 "error": None,
             },
             phase=PHASE,
@@ -523,8 +537,8 @@ def run(job_id: str, settings: Settings) -> None:
             message=f"Perception phase complete: {len(merged_segments)} segments, "
                     f"{len(audio_res['speaker_clusters'])} speaker clusters",
         )
-        if job.get("strict_review_gate", True) and (quality["unresolved_speaker_lines"] or quality["unresolved_face_lines"] or quality["dialogue_count_delta"] not in (None, 0)):
-            gh.update_job(job_id, {"review_required":True, "review_gate":"identity_or_segmentation"},
+        if reasons:
+            gh.update_job(job_id, {"review_required":True, "review_gate":"perception_integrity", "review_reasons":reasons},
                 phase=PHASE, status=STATUS_PERCEPTION_COMPLETED,
                 message="Perception evidence saved; unresolved identities or segmentation block automatic voice cloning")
             tg.phase_completed(PHASE, job_id, "Evidence ready; manual review required before translation/synthesis")

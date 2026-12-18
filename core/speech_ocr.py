@@ -121,10 +121,11 @@ Every span remains inside its speech window, and labels never bridge silence.
         cap.release()
         raise RuntimeError("Cannot open source video for speech-gated OCR")
     try:
-        fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
-        duration = cap.get(cv2.CAP_PROP_FRAME_COUNT) / fps
+        from .media_timeline import probe_video_timeline, pts_frame_plan
+        media = probe_video_timeline(video_path)
+        times, duration = media["frame_timestamps"], media["duration_sec"]
         windows = speech_windows(segments, duration)
-        plan = speech_frame_plan(windows, fps, interval)
+        plan = pts_frame_plan(windows, times, interval)
         audit = {"engine": "paddleocr", "package_version": "2.9.1",
                  "det_algorithm": "DB", "ocr_version": "PP-OCRv4",
                  "sampling_policy": "asr_speech_only", "padding_sec": 0.0,
@@ -134,7 +135,9 @@ Every span remains inside its speech window, and labels never bridge silence.
                  "failed_frame_reads": 0, "rejected_outside_speech_frames": 0,
                  "model_initialized": False, "use_gpu_requested": use_gpu,
                  "silent_screen_labels_may_be_missed": True,
-                 "overlay_timestamps_are_sampled_evidence": True}
+                 "overlay_timestamps_are_sampled_evidence": True,
+                 "timestamp_source": media["timestamp_source"],
+                 "uncovered_speech_windows": len(windows) - len({p["window_id"] for p in plan})}
         if not plan:
             return {"ocr_timeline": [], "ocr_sampling": audit}
         reader = (reader_factory or PaddleDBReader)(lang=lang, use_gpu=use_gpu)
@@ -155,8 +158,15 @@ Every span remains inside its speech window, and labels never bridge silence.
                 active = {}
                 continue
             # Check the decoded frame too; a backend may seek approximately.
-            decoded_index = round(cap.get(cv2.CAP_PROP_POS_FRAMES)) - 1
-            t = decoded_index / fps
+            decoded_position = cap.get(cv2.CAP_PROP_POS_FRAMES)
+            decoded_index = round(decoded_position) - 1 if math.isfinite(decoded_position) else -1
+            # Frame index is only used to look up its actual presentation time.
+            # Unreliable/mismatching seek results fail closed, even inside speech.
+            if decoded_index != item["frame_index"] or not 0 <= decoded_index < len(times):
+                audit["rejected_outside_speech_frames"] += 1
+                active = {}
+                continue
+            t = times[decoded_index]
             if not window["start"] <= t < window["end"]:
                 audit["rejected_outside_speech_frames"] += 1
                 active = {}
@@ -177,14 +187,19 @@ Every span remains inside its speech window, and labels never bridge silence.
                 if recovered and recovered[1] > confidence:
                     text, confidence, layout = recovered
                 text = str(text).strip()
+                if not math.isfinite(float(confidence)) or not 0 <= confidence <= 1:
+                    raise ValueError("Invalid OCR confidence")
                 if confidence < 0.3 or not normalized(text):
                     continue
                 poly = np.asarray(polygon, dtype=float)
+                if poly.shape != (4, 2) or not np.isfinite(poly).all():
+                    raise ValueError("Invalid OCR text polygon")
                 oh, ow = image.shape[:2]
                 bbox = [float(poly[:, 0].min() / ow), float(poly[:, 1].min() / oh),
                         float(poly[:, 0].max() / ow), float(poly[:, 1].max() / oh)]
                 key = next((key for key, cue in active.items()
-                            if cue["end"] >= t - interval * 1.5
+                            if key not in seen and cue["end"] >= t - interval * 1.5
+                            and abs(cue["bbox"][0] - bbox[0]) < 0.05
                             and abs(cue["bbox"][1] - bbox[1]) < 0.05
                             and SequenceMatcher(None, normalized(cue["text"]), normalized(text)).ratio() >= 0.8), None)
                 # Do not infer that a subtitle persists into the next silent interval.
@@ -206,6 +221,9 @@ Every span remains inside its speech window, and labels never bridge silence.
                         cue.update(text=text, confidence=float(confidence), **layout)
                 seen.add(key)
             active = {key: cue for key, cue in active.items() if key in seen}
+        audit["uncovered_speech_windows"] = len(windows) - len({
+            i for i, window in enumerate(windows)
+            if any(window["start"] <= t < window["end"] for t in audit["sampled_timestamps"])})
         return {"ocr_timeline": cues, "ocr_sampling": audit}
     finally:
         cap.release()

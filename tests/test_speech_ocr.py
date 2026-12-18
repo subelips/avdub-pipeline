@@ -109,7 +109,9 @@ class SpeechOCRTests(unittest.TestCase):
         cap.read.return_value = (True, np.zeros((100, 160, 3), dtype="uint8"))
         cap.get.side_effect = lambda prop: 25 if prop == cv2.CAP_PROP_FPS else 100 if prop == cv2.CAP_PROP_FRAME_COUNT else 0
         reader = Mock()
-        with patch("cv2.VideoCapture", return_value=cap):
+        with patch("cv2.VideoCapture", return_value=cap), patch("core.media_timeline.probe_video_timeline", return_value={
+                "frame_timestamps": [i / 25 for i in range(100)], "duration_sec": 4,
+                "timestamp_source": "test_pts"}):
             result = collect_speech_ocr("approximate-seek", Path("/tmp"),
                 [{"start": 1, "end": 2, "text": "话"}], reader_factory=lambda **kw: reader)
         reader.readtext.assert_not_called()

@@ -21,7 +21,7 @@ def overlap(a: dict, b: dict) -> float:
 
 def speaker_at(ts: float, turns: list[dict]) -> tuple[str | None, float]:
     active = [t for t in turns if float(t["start"]) <= ts <= float(t["end"])]
-    if not active:
+    if not active or len({t.get("speaker_id") for t in active}) != 1:
         return None, 0.0
     best = max(active, key=lambda t: float(t.get("confidence", 0)))
     return best["speaker_id"], float(best.get("confidence", 0))

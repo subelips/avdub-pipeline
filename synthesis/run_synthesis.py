@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -71,15 +72,71 @@ def _normalise_audio(obj: Any) -> Any:
     return obj
 
 
+def prepare_tts_waveform(audio):
+    """Accept mono/stereo SDK layouts without averaging away the sample axis."""
+    import numpy as np
+    audio = np.asarray(audio, dtype="float32")
+    if audio.ndim == 2:
+        if audio.shape[1] in (1, 2) and audio.shape[0] > 2:
+            audio = audio.mean(axis=1)
+        elif audio.shape[0] in (1, 2) and audio.shape[1] > 2:
+            audio = audio.mean(axis=0)
+        else:
+            raise ValueError("Ambiguous TTS channel/sample layout")
+    if audio.ndim != 1 or not audio.size or not np.isfinite(audio).all():
+        raise ValueError("Invalid TTS waveform")
+    peak = float(np.max(np.abs(audio)))
+    if peak <= 1e-6:
+        raise ValueError("TTS returned silent audio for nonempty dialogue")
+    return audio / peak * 0.92
+
+
+def validate_tts_results(tasks: list[dict], results: list[dict]) -> dict:
+    expected = {t["index"]: t for t in tasks}
+    if len(expected) != len(tasks):
+        raise ValueError("Duplicate TTS tasks")
+    observed = {}
+    for row in results:
+        idx = row.get("index")
+        if type(idx) is not int or idx not in expected or idx in observed:
+            raise ValueError("Unexpected or duplicate TTS result")
+        task = expected[idx]
+        if row.get("speaker_id") != task["speaker_id"] or Path(row.get("wav", "")).resolve() != Path(task["out_wav"]).resolve():
+            raise ValueError("TTS speaker or output path mismatch")
+        info = sf.info(task["out_wav"])
+        if info.frames <= 0 or not math.isfinite(info.duration) or info.duration <= 0:
+            raise ValueError("Missing or empty TTS audio")
+        reported = float(row.get("duration", 0))
+        if not math.isfinite(reported) or abs(reported - info.duration) > 1 / info.samplerate + 1e-6:
+            raise ValueError("TTS duration disagrees with actual WAV samples")
+        observed[idx] = {**row, "duration": info.duration}
+    if set(observed) != set(expected):
+        raise ValueError("Incomplete TTS output coverage")
+    return observed
+
+
 # =========================================================================== #
 # WORKER - cuda:0 / cuda:1 : VieNeu-TTS v3 Turbo
 # =========================================================================== #
 def worker_tts(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any]]:
     import numpy as np
 
+    if not chunk:
+        return []
+    references = {}
+    for task in chunk:
+        if not task.get("speaker_id") or not isinstance(task.get("text_vi"), str) or not task["text_vi"].strip() or not Path(task.get("ref_wav", "")).is_file():
+            raise ValueError("Each TTS task needs speech, a speaker, and its own reference file")
+        sid, ref = task["speaker_id"], str(Path(task["ref_wav"]).resolve())
+        if sid in references and references[sid] != ref:
+            raise ValueError("Conflicting references for one speaker")
+        references[sid] = ref
     cls = _import_tts_class()
     engine = _instantiate_tts(cls, cfg["tts_model"], "cuda:0")
-    sample_rate = int(getattr(engine, "sample_rate", TTS_SAMPLE_RATE) or TTS_SAMPLE_RATE)
+    engine_rate = int(getattr(engine, "sample_rate", TTS_SAMPLE_RATE) or TTS_SAMPLE_RATE)
+    # Every clip MUST be written at the fixed mux rate; build_filter_script
+    # asserts 48 kHz with aformat and never resamples clip audio itself.
+    sample_rate = TTS_SAMPLE_RATE
 
     # Cache every speaker embedding BEFORE the batch inference (user requirement).
     speakers = sorted({task["speaker_id"] for task in chunk if task.get("speaker_id")})
@@ -109,20 +166,18 @@ def worker_tts(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any]]:
         audio = _normalise_audio(raw)
         if isinstance(audio, (str, os.PathLike)):
             audio, sr = sf.read(str(audio), always_2d=False)
+            audio = prepare_tts_waveform(audio)
             if sr != sample_rate:
                 import librosa
 
                 audio = librosa.resample(audio, orig_sr=sr, target_sr=sample_rate)
         elif hasattr(audio, "cpu"):  # torch.Tensor
             audio = audio.detach().cpu().numpy()
-        audio = np.asarray(audio, dtype="float32")
-        if audio.ndim > 1:
-            audio = audio.mean(axis=-1)
-        if not audio.size or not np.isfinite(audio).all():
-            raise RuntimeError(f"Invalid TTS audio for dialogue {task['index']}")
-        peak = float(np.max(np.abs(audio)))
-        if peak > 1e-6:
-            audio = audio / peak * 0.92
+        audio = prepare_tts_waveform(audio)
+        if engine_rate != sample_rate:
+            import librosa
+            audio = librosa.resample(audio, orig_sr=engine_rate, target_sr=sample_rate)
+            audio = prepare_tts_waveform(audio)
         out = Path(task["out_wav"])
         out.parent.mkdir(parents=True, exist_ok=True)
         sf.write(str(out), audio, sample_rate, subtype="PCM_16")
@@ -130,7 +185,7 @@ def worker_tts(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any]]:
             {
                 "index": task["index"],
                 "wav": str(out),
-                "duration": round(len(audio) / sample_rate, 4),
+                "duration": len(audio) / sample_rate,
                 "speaker_id": task["speaker_id"],
             }
         )
@@ -155,15 +210,18 @@ def build_filter_script(
 ) -> str:
     lines: List[str] = []
     for i, clip in enumerate(clips):
-        target = max(0.2, float(clip["target_duration"]))
-        generated = max(0.05, float(clip["generated_duration"]))
+        target = float(clip["target_duration"])
+        generated = float(clip["generated_duration"])
+        start = float(clip["start"])
+        if not all(math.isfinite(v) for v in (target, generated, start)) or target <= 0 or generated <= 0 or start < 0:
+            raise ValueError("Invalid clip timeline")
         ratio = float(clip.get("applied_atempo", max(atempo_min, min(atempo_max, generated / target))))
-        if generated / ratio > target + 0.015:
+        if not math.isfinite(ratio) or not 0 < ratio <= 2 or generated / ratio > target + 1e-6:
             raise ValueError(f"Dialogue {clip.get('index', i)} would lose spoken content; run complete-speech timing planning first")
         start_ms = int(round(float(clip["start"]) * 1000))
         lines.append(
-            f"[{i}:a]aresample=48000,atempo={ratio:.5f},apad,"
-            f"atrim=duration={target:.3f},asetpts=N/SR/TB,adelay={start_ms}:all=1[v{i}]"
+            f"[{i}:a]aformat=sample_rates=48000,atempo={ratio:.12f},apad,"
+            f"atrim=duration={target:.12f},asetpts=N/SR/TB,adelay={start_ms}:all=1[v{i}]"
         )
     if clips:
         mix_inputs = "".join(f"[v{i}]" for i in range(len(clips)))
@@ -261,6 +319,11 @@ def run(job_id: str, settings: Settings) -> None:
         if not script:
             raise FileNotFoundError(f"Missing upstream script {script_path}")
 
+        from core.pipeline_validation import validate_dub_script
+        perception = gh.read_json(settings.state_script_path(job_id, "perception_raw.json"))
+        if not perception:
+            raise ValueError("Synthesis requires the upstream perception evidence")
+        validate_dub_script(script, perception)
         video_asset = job.get("source_video_asset") or settings.source_video_asset
         video_path = gh.download_asset(tag, video_asset, work / "source.mp4")
         bgm_path = gh.download_asset(tag, "no_vocals.wav", work / "no_vocals.wav")
@@ -272,15 +335,14 @@ def run(job_id: str, settings: Settings) -> None:
         for name in refs:
             if name in available:
                 resolved[name] = gh.download_asset(tag, name, work / name)
-        fallback = next(iter(resolved.values()), None)
-        if fallback is None:
-            raise FileNotFoundError(f"No ref_speaker_*.wav found in release {tag}")
+        if set(resolved) != set(refs):
+            raise FileNotFoundError(f"Missing speaker reference assets: {sorted(set(refs) - set(resolved))}")
 
         tts_tasks = []
         for line in script.get("lines", []):
             text = (line.get("text_vi") or "").strip()
             if not text:
-                continue
+                raise ValueError(f"Empty translation for dialogue {line['index']}; cannot skip speech")
             ref = resolved.get(line.get("ref_wav", ""))
             if ref is None:
                 raise ValueError(f"Missing voice reference for {line.get('speaker_id')}; refusing another speaker fallback")
@@ -288,7 +350,7 @@ def run(job_id: str, settings: Settings) -> None:
                 {
                     "index": int(line["index"]),
                     "text_vi": text,
-                    "speaker_id": line.get("speaker_id") or "SPK_01",
+                    "speaker_id": line["speaker_id"],
                     "ref_wav": str(ref),
                     "out_wav": str(work / "tts" / f"line_{int(line['index']):04d}.wav"),
                 }
@@ -305,10 +367,12 @@ def run(job_id: str, settings: Settings) -> None:
                 module_path=str(Path(__file__).resolve()),
                 tts_model=settings.tts_model,
             )
-        by_index = {item["index"]: item for item in tts_results}
+        by_index = validate_tts_results(tts_tasks, tts_results)
 
         clips: List[Dict[str, Any]] = []
-        for task, line in zip(tts_tasks, (l for l in script["lines"] if (l.get("text_vi") or "").strip())):
+        lines_by_index = {line["index"]: line for line in script["lines"]}
+        for task in tts_tasks:
+            line = lines_by_index[task["index"]]
             res = by_index.get(task["index"])
             if not res or not Path(res["wav"]).is_file():
                 raise RuntimeError(f"No TTS audio for dialogue {task['index']}")

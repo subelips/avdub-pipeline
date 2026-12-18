@@ -3,7 +3,10 @@ from __future__ import annotations
 
 
 def timecode(seconds: float) -> str:
-    ms = int(round(max(0, seconds) * 1000))
+    import math
+    if not math.isfinite(seconds) or seconds < 0:
+        raise ValueError("Subtitle timestamps must be finite and nonnegative")
+    ms = int(round(seconds * 1000))
     hours, rem = divmod(ms, 3600000)
     minutes, rem = divmod(rem, 60000)
     secs, millis = divmod(rem, 1000)
@@ -11,11 +14,20 @@ def timecode(seconds: float) -> str:
 
 
 def write_subtitles(lines: list[dict], work) -> list:
+    from .pipeline_validation import validate_timeline
+    lines = sorted(lines, key=lambda row: float(row["start"]))
+    if not lines:
+        raise ValueError("Cannot publish empty subtitles")
+    duration = max(float(line["end"]) for line in lines)
+    for key in ("text_vi", "source_corrected"):
+        validate_timeline(lines, duration, key)
+    if any(round(line["start"] * 1000) >= round(line["end"] * 1000) for line in lines):
+        raise ValueError("Subtitle cue collapses at SRT millisecond precision")
     paths = []
     for filename, key in [("subtitles_vi.srt", "text_vi"), ("subtitles_source.srt", "source_corrected")]:
         blocks = []
         for i, line in enumerate(lines, 1):
-            speaker = line.get("character_name") or line.get("speaker_id") or "UNKNOWN"
+            speaker = (line.get("character_name_vi") if key == "text_vi" else line.get("character_name")) or line.get("speaker_id") or "UNKNOWN"
             blocks.append(f"{i}\n{timecode(line['start'])} --> {timecode(line['end'])}\n{speaker}: {line.get(key, '')}\n")
         p = work / filename
         p.write_text("\n".join(blocks), encoding="utf-8")
@@ -26,7 +38,7 @@ def write_subtitles(lines: list[dict], work) -> list:
 def synthesis_quality(script: dict, clips: list[dict], settings) -> dict:
     details = []
     for clip in clips:
-        target = max(0.2, clip["target_duration"])
+        target = clip["target_duration"]
         required = clip["generated_duration"] / target
         applied = float(clip.get("applied_atempo", max(settings.atempo_min, min(settings.atempo_max, required))))
         adjusted = clip["generated_duration"] / applied

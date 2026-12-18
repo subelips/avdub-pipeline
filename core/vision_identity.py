@@ -106,6 +106,13 @@ def enrich_labels(video_path: str, visual: dict, model_id: str, max_frames: int 
         sample_times = sorted(set(sample_times))
     if not sample_times:
         return []
+    from .media_timeline import probe_video_timeline
+    from bisect import bisect_left
+    media = probe_video_timeline(video_path)
+    pts = media["frame_timestamps"]
+    authorized = visual.get("ocr_sampling", {}).get("sampled_timestamps", [])
+    if not authorized or any(t not in authorized for t in sample_times):
+        raise ValueError("Visual interpretation requires OCR-approved speech frame timestamps")
     # Cover the entire episode instead of keeping only the earliest frames.
     if len(sample_times) > max_frames * 2:
         last = len(sample_times) - 1
@@ -118,11 +125,14 @@ def enrich_labels(video_path: str, visual: dict, model_id: str, max_frames: int 
     cap = cv2.VideoCapture(video_path)
     out = []
     for t in sample_times:
-        fps = cap.get(cv2.CAP_PROP_FPS) or 25
-        cap.set(cv2.CAP_PROP_POS_FRAMES, round(t * fps))
+        frame_index = bisect_left(pts, t)
+        if frame_index >= len(pts) or abs(pts[frame_index] - t) > 1e-6:
+            raise ValueError("Visual sample does not correspond to an actual video PTS")
+        if not cap.set(cv2.CAP_PROP_POS_FRAMES, frame_index):
+            raise RuntimeError("Failed visual frame seek")
         ok, frame = cap.read()
-        if not ok:
-            continue
+        if not ok or round(cap.get(cv2.CAP_PROP_POS_FRAMES)) - 1 != frame_index:
+            raise RuntimeError("Failed or mismatching visual frame decode")
         visible = [c for c in cues if c["start"] <= t <= c["end"]]
         prompt = ("Analyze this film frame. Return ONLY JSON with keys scene, speakers, labels. "
                   "speakers is a list of appearance descriptions (description, gender, age_range, action). "
@@ -140,6 +150,17 @@ def enrich_labels(video_path: str, visual: dict, model_id: str, max_frames: int 
         raw = processor.batch_decode(generated[:, inputs["input_ids"].shape[1]:], skip_special_tokens=True)[0]
         try:
             parsed = json.loads(raw[raw.find("{"):raw.rfind("}") + 1])
+            if not isinstance(parsed, dict) or not isinstance(parsed.get("labels"), list):
+                raise ValueError("Malformed visual annotation schema")
+            observed = {c["label_id"]: c for c in visible}
+            labels = []
+            for label in parsed["labels"]:
+                if not isinstance(label, dict):
+                    continue
+                cue = observed.get(label.get("label_id"))
+                if cue and normalized(label.get("text", "")) == normalized(cue["text"]):
+                    labels.append(label)
+            parsed["labels"] = labels
             parsed["time"] = t
             out.append(parsed)
         except (ValueError, TypeError):
@@ -147,6 +168,8 @@ def enrich_labels(video_path: str, visual: dict, model_id: str, max_frames: int 
     cap.release()
     del model, processor
     empty_cache()
+    if len(out) != len(sample_times):
+        raise RuntimeError("Visual model did not return valid annotations for every selected frame")
     votes = {}
     by_id = {c["label_id"]: c for c in cues}
     allowed = {"dialogue", "character_info", "time", "location", "narration", "title", "watermark", "unknown"}
@@ -158,8 +181,10 @@ def enrich_labels(video_path: str, visual: dict, model_id: str, max_frames: int 
                 votes.setdefault(cue["label_id"], []).append(category)
     for cue in cues:
         if cue["label_id"] in votes:
-            cue["category"] = Counter(votes[cue["label_id"]]).most_common(1)[0][0]
-            cue["category_status"] = "vlm_classified"
+            ranked = Counter(votes[cue["label_id"]]).most_common()
+            tied = len(ranked) > 1 and ranked[0][1] == ranked[1][1]
+            cue["category"] = "unknown" if tied else ranked[0][0]
+            cue["category_status"] = "review_required" if tied else "vlm_classified"
     return out
 
 
