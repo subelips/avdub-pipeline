@@ -1,7 +1,7 @@
 {
   "_comment": "LIVE state file on branch pipeline-state. Edited by core/github_sync.py via GitHub Contents API.",
   "version": 1,
-  "updated_at": "2026-12-18T03:06:42Z",
+  "updated_at": "2026-12-18T03:11:40Z",
   "jobs": {
     "demo_001": {
       "job_id": "demo_001",
@@ -94,10 +94,11 @@
         ]
       },
       "error": null,
-      "status": "TRANSLATION_RUNNING",
-      "updated_at": "2026-12-18T03:06:42Z",
+      "status": "TRANSLATION_COMPLETED",
+      "updated_at": "2026-12-18T03:11:40Z",
       "scripts": {
-        "perception_raw": "state/jobs/e2e-character-lock/perception_raw.json"
+        "perception_raw": "state/jobs/e2e-character-lock/perception_raw.json",
+        "dub_script": "state/jobs/e2e-character-lock/dub_script.json"
       },
       "history": [
         {
@@ -171,6 +172,12 @@
           "status": "TRANSLATION_RUNNING",
           "at": "2026-12-18T03:06:42Z",
           "message": "Translation phase diarization + localization started"
+        },
+        {
+          "phase": 2,
+          "status": "TRANSLATION_COMPLETED",
+          "at": "2026-12-18T03:11:40Z",
+          "message": "Translation phase complete: 54 lines, 3 speakers"
         }
       ],
       "detected_language": "zh",
@@ -198,7 +205,88 @@
         "face_count": 15
       },
       "reuse_perception_checkpoint": true,
-      "speaker_model": "speechbrain/spkrec-ecapa-voxceleb"
+      "speaker_model": "speechbrain/spkrec-ecapa-voxceleb",
+      "speaker_registry": [
+        {
+          "speaker_id": "SPK_01",
+          "face_id": null,
+          "character_name": null,
+          "display_name": "SPK_01",
+          "name_status": "unknown",
+          "name_evidence": [],
+          "identity_status": "unresolved",
+          "identity_confidence": 0,
+          "identity_evidence": {},
+          "face_thumbnail": null,
+          "description": "",
+          "aliases": [
+            "SPK_01"
+          ],
+          "ref_wavs": [
+            "ref_SPK_01.wav"
+          ],
+          "profile": {
+            "description": "",
+            "gender": "unknown",
+            "age_range": "unknown",
+            "emotion_bias": "neutral"
+          },
+          "segment_count": 47
+        },
+        {
+          "speaker_id": "SPK_02",
+          "face_id": null,
+          "character_name": null,
+          "display_name": "SPK_02",
+          "name_status": "unknown",
+          "name_evidence": [],
+          "identity_status": "unresolved",
+          "identity_confidence": 0,
+          "identity_evidence": {},
+          "face_thumbnail": null,
+          "description": "",
+          "aliases": [
+            "SPK_02"
+          ],
+          "ref_wavs": [
+            "ref_SPK_02.wav"
+          ],
+          "profile": {
+            "description": "",
+            "gender": "unknown",
+            "age_range": "unknown",
+            "emotion_bias": "neutral"
+          },
+          "segment_count": 6
+        },
+        {
+          "speaker_id": "SPK_03",
+          "face_id": null,
+          "character_name": null,
+          "display_name": "SPK_03",
+          "name_status": "unknown",
+          "name_evidence": [],
+          "identity_status": "unresolved",
+          "identity_confidence": 0,
+          "identity_evidence": {},
+          "face_thumbnail": null,
+          "description": "",
+          "aliases": [
+            "SPK_03"
+          ],
+          "ref_wavs": [
+            "ref_SPK_03.wav"
+          ],
+          "profile": {
+            "description": "",
+            "gender": "unknown",
+            "age_range": "unknown",
+            "emotion_bias": "neutral"
+          },
+          "segment_count": 1
+        }
+      ],
+      "dub_line_count": 54
     }
   }
 }
