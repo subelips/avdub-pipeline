@@ -72,11 +72,19 @@ def build(root: Path, output_dir: Path, job_id: str, reviewed_manifest: Path) ->
         if req.endswith("perception/requirements.txt"):
             # Kaggle now ships Python 3.13, where paddlepaddle-gpu 2.6.2 and
             # numpy<2 have no wheels. PaddleOCR 2.9.1's 2.x API works with
-            # paddlepaddle 3.2.0 (CPU) and numpy 2.x (verified locally end to end).
+            # paddlepaddle 3.2.0 (CPU); paddleocr also pins numpy<=1.26.4.
             # OCR is ASR-gated over a few hundred frames, so CPU is acceptable.
             text = text.replace("numpy>=1.26.4,<2", "numpy>=1.26.4")
             text = text.replace("paddlepaddle-gpu==2.6.2", "paddlepaddle==3.2.0")
             text += "\nsetuptools>=68"
+        # Kaggle pre-installs a newer scipy (built for numpy 2.x) whose
+        # array_api_compat does `from numpy import *` and dies on the numpy
+        # 1.26.4 that paddleocr forces, via `ModuleNotFoundError: numpy.rec`.
+        # `scipy>=1.13` is already satisfied by that broken build, so pip kept
+        # it. Pin to the newest scipy verified compatible with numpy 1.26.4 on
+        # Python 3.13 (1.14.1 requires numpy>=1.23.5,<2.3). This replaces the
+        # pre-installed build in every requirements file where it appears.
+        text = text.replace("scipy>=1.13", "scipy==1.14.1")
         requirements.append(text)
     embedded["requirements.txt"] = ("\n".join(requirements) + "\n").encode("utf-8")
     embedded["perception_vision_reviewed_manifest.json"] = reviewed_manifest.read_bytes()

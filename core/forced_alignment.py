@@ -7,10 +7,10 @@ def align_chinese(audio, sr: int, segments: list[dict], model_id: str = 'jonatas
     import torch
     import torchaudio
     from transformers import Wav2Vec2ForCTC, Wav2Vec2Processor
-    from scipy.signal import resample_poly
+    from .utils import resample_audio
     from .identity import normalized
     if sr != 16000:
-        audio = resample_poly(audio, 16000, sr)
+        audio = resample_audio(audio, sr, 16000)
     processor = Wav2Vec2Processor.from_pretrained(model_id)
     model = Wav2Vec2ForCTC.from_pretrained(model_id).to(device).eval()
     vocab = processor.tokenizer.get_vocab()

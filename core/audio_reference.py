@@ -32,7 +32,7 @@ def compare_original_audio(audio, sr: int, segments: list[dict], anchors: list[d
     import torch
     import torchaudio
     import requests
-    from scipy.signal import resample_poly
+    from .utils import resample_audio
     if not hasattr(torchaudio, 'list_audio_backends'):
         torchaudio.list_audio_backends = lambda: ['soundfile']
     from speechbrain.inference.speaker import EncoderClassifier
@@ -52,7 +52,7 @@ def compare_original_audio(audio, sr: int, segments: list[dict], anchors: list[d
     if audio.ndim > 1:
         audio = audio.mean(axis=1)
     if sr != 16000:
-        audio = resample_poly(audio, 16000, sr)
+        audio = resample_audio(audio, sr, 16000)
     def encode(line):
         clip = audio[max(0,int(line['start']*16000)):int(line['end']*16000)]
         if not len(clip):

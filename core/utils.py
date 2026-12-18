@@ -80,6 +80,39 @@ def utcnow_iso() -> str:
 
 
 # --------------------------------------------------------------------------- #
+# Audio resampling (scipy-optional)
+# --------------------------------------------------------------------------- #
+def resample_audio(audio, source_sr: int, target_sr: int = 16000):
+    """Resample a waveform to ``target_sr`` along axis 0.
+
+    Prefers ``scipy.signal.resample_poly`` (polyphase, high quality). Some Kaggle
+    Python 3.13 images ship a scipy whose ``array_api_compat`` import dies on
+    the numpy 1.26.4 that PaddleOCR pins (``No module named 'numpy.rec'``). To
+    keep perception fail-open on that environment skew, fall back to numpy
+    linear interpolation when scipy is unavailable - the downstream Fbank/CTC
+    stages tolerate the interpolation and integrity gates still apply.
+    """
+    if int(source_sr) == int(target_sr):
+        return audio
+    try:
+        from scipy.signal import resample_poly
+
+        return resample_poly(audio, target_sr, source_sr)
+    except (ImportError, ModuleNotFoundError):  # pragma: no cover - env-specific
+        import numpy as np
+
+        samples = np.asarray(audio, dtype=float)
+        n_out = int(round(samples.shape[0] * float(target_sr) / float(source_sr)))
+        if n_out < 1:
+            raise ValueError("Resample produced an empty waveform")
+        src_pos = np.linspace(0, samples.shape[0], n_out, endpoint=False)
+        i0 = np.floor(src_pos).astype(int)
+        i1 = np.minimum(i0 + 1, samples.shape[0] - 1)
+        weight = (src_pos - i0).reshape((-1,) + (1,) * (samples.ndim - 1))
+        return samples[i0] * (1.0 - weight) + samples[i1] * weight
+
+
+# --------------------------------------------------------------------------- #
 # VRAM hygiene
 # --------------------------------------------------------------------------- #
 def empty_cache() -> None:
