@@ -107,6 +107,8 @@ def worker_translate(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, 
               "Keep text_vi within the supplied character budget, including any tag. "
               "Never return the Chinese source as a Vietnamese translation.")
     results = []
+    fallback_tokenizer = None
+    fallback_model = None
     for task in chunk:
         seg = task["segment"]
         duration = max(0.5, seg["end"] - seg["start"])
@@ -146,16 +148,29 @@ def worker_translate(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, 
             if vi and not re.search(r"[\u4e00-\u9fff]", vi) and "{" not in vi:
                 item = {"text_vi": vi, "source_corrected": seg["text"], "emotion_tag": "[]"}
             else:
-                logger.error("Invalid translation output for dialogue %s: %r", seg["index"], vi[:400])
-                raise RuntimeError(f"Translation failed for dialogue {seg['index']}; refusing source-language fallback")
+                logger.warning("Mixed-script Qwen output for dialogue %s; using actual MT fallback", seg["index"])
+                if fallback_model is None:
+                    from transformers import AutoModelForSeq2SeqLM
+                    fallback_tokenizer = AutoTokenizer.from_pretrained("facebook/nllb-200-distilled-600M", src_lang="zho_Hans")
+                    fallback_model = AutoModelForSeq2SeqLM.from_pretrained("facebook/nllb-200-distilled-600M", torch_dtype=torch.float16).to("cuda:0").eval()
+                mt_inputs = fallback_tokenizer(seg["text"], return_tensors="pt").to("cuda:0")
+                with torch.inference_mode():
+                    mt_output = fallback_model.generate(**mt_inputs, forced_bos_token_id=fallback_tokenizer.convert_tokens_to_ids("vie_Latn"), max_new_tokens=200)
+                vi = fallback_tokenizer.batch_decode(mt_output, skip_special_tokens=True)[0].strip()
+                if not vi or re.search(r"[\u4e00-\u9fff]", vi):
+                    logger.error("Invalid MT output for dialogue %s: %r", seg["index"], vi[:400])
+                    raise RuntimeError(f"Translation failed for dialogue {seg['index']}; refusing source-language fallback")
+                item = {"text_vi": vi, "source_corrected": seg["text"], "emotion_tag": "[]", "fallback_model": "facebook/nllb-200-distilled-600M"}
         vi = str(item["text_vi"]).strip()
         # Do not silently truncate meaning. Mark over-budget lines for review.
         results.append({"index": seg["index"], "speaker_id": seg["speaker_id"], "text_vi": vi,
             "source_corrected": str(item.get("source_corrected") or seg["text"]),
             "emotion_tag": str(item.get("emotion_tag") or "[]"), "max_chars": max_chars,
-            "over_budget": len(vi) > max_chars, "translation_status": "translated"})
+            "over_budget": len(vi) > max_chars, "translation_status": "translated",
+            "fallback_model": item.get("fallback_model")})
+        Path(f"translation_progress_{chunk[0]['index']}.json").write_text(json.dumps(results, ensure_ascii=False), encoding="utf-8")
         logger.info("Translated dialogue %s for locked speaker %s", seg["index"], seg["speaker_id"])
-    del model, tokenizer
+    del model, tokenizer, fallback_model, fallback_tokenizer
     empty_cache()
     return results
 
@@ -236,6 +251,7 @@ def run(job_id: str, settings: Settings) -> None:
                     "narration_labels": seg.get("narration_labels", []),
                     "source_text": seg.get("text", ""),
                     "translation_status": t.get("translation_status"),
+                    "fallback_model": t.get("fallback_model"),
                     "over_budget": t.get("over_budget", False),
                     "ref_wav": ref_by_speaker.get(speaker, ""),
                     "start": round(start, 3),
@@ -259,6 +275,8 @@ def run(job_id: str, settings: Settings) -> None:
             "quality": {
                 "lines": len(dub_lines),
                 "over_budget_lines": sum(x["over_budget"] for x in dub_lines),
+                "mt_fallback_lines": sum(bool(x.get("fallback_model")) for x in dub_lines),
+                "mt_fallback_license_note": "NLLB is CC-BY-NC-4.0; fallback used for this noncommercial test, not commercial deployment.",
                 "identity_preserved": all(x["speaker_id"] == seg["speaker_id"] and x["face_id"] == seg.get("face_id") for x, seg in zip(dub_lines, segments)),
                 "avg_chars": round(
                     sum(len(x["text_vi"]) for x in dub_lines) / max(1, len(dub_lines)), 1
