@@ -1,7 +1,7 @@
 {
   "_comment": "LIVE state file on branch pipeline-state. Edited by core/github_sync.py via GitHub Contents API.",
   "version": 1,
-  "updated_at": "2026-12-18T03:00:03Z",
+  "updated_at": "2026-12-18T03:03:58Z",
   "jobs": {
     "demo_001": {
       "job_id": "demo_001",
@@ -93,9 +93,9 @@
           "ref_SPK_03.wav"
         ]
       },
-      "error": null,
-      "status": "TRANSLATION_RUNNING",
-      "updated_at": "2026-12-18T03:00:03Z",
+      "error": "RuntimeError: Multi-GPU worker failure(s):\nGPU 1 failed:\nTraceback (most recent call last):\n  File \"/kaggle/working/core/utils.py\", line 153, in _gpu_worker\n    payload[\"data\"] = fn(chunk, **kwargs)\n                      ~~^^^^^^^^^^^^^^^^^\n  File \"/kaggle/working/run_translation.py\", line 150, in worker_translate\n    raise RuntimeError(f\"Translation failed for dialogue {seg['index']}; refusing source-language fallback\")\nRuntimeError: Translation failed for dialogue 19; refusing source-language fallback\n\nGPU 0 failed:\nTraceback (most recent call last):\n  File \"/kaggle/working/core/utils.py\", line 153, in _gpu_worker\n    payload[\"data\"] = fn(chunk, **kwargs)\n                      ~~^^^^^^^^^^^^^^^^^\n  File \"/kaggle/working/run_translation.py\", line 150, in worker_translate\n    raise RuntimeError(f\"Translation failed for dialogue {seg['index']}; refusing source-language fallback\")\nRuntimeError: Translation failed for dialogue 32; refusing source-language fallback\n",
+      "status": "FAILED",
+      "updated_at": "2026-12-18T03:03:58Z",
       "scripts": {
         "perception_raw": "state/jobs/e2e-character-lock/perception_raw.json"
       },
@@ -153,6 +153,12 @@
           "status": "TRANSLATION_RUNNING",
           "at": "2026-12-18T03:00:03Z",
           "message": "Translation phase diarization + localization started"
+        },
+        {
+          "phase": 2,
+          "status": "FAILED",
+          "at": "2026-12-18T03:03:58Z",
+          "message": "Translation phase failed"
         }
       ],
       "detected_language": "zh",
