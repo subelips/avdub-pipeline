@@ -1,7 +1,7 @@
 {
   "_comment": "LIVE state file on branch pipeline-state. Edited by core/github_sync.py via GitHub Contents API.",
   "version": 1,
-  "updated_at": "2026-12-18T03:17:26Z",
+  "updated_at": "2026-12-18T04:00:34Z",
   "jobs": {
     "demo_001": {
       "job_id": "demo_001",
@@ -97,11 +97,12 @@
       },
       "error": null,
       "status": "COMPLETED",
-      "updated_at": "2026-12-18T03:17:26Z",
+      "updated_at": "2026-12-18T04:00:34Z",
       "scripts": {
         "perception_raw": "state/jobs/e2e-character-lock/perception_raw.json",
         "dub_script": "state/jobs/e2e-character-lock/dub_script.json",
-        "validation": "state/jobs/e2e-character-lock/validation.json"
+        "validation": "state/jobs/e2e-character-lock/validation.json",
+        "perception_refinement": "state/jobs/e2e-character-lock/perception_refinement.json"
       },
       "history": [
         {
@@ -193,6 +194,12 @@
           "status": "COMPLETED",
           "at": "2026-12-18T03:17:26Z",
           "message": "Final MP4 published (19.0 MB)"
+        },
+        {
+          "phase": 3,
+          "status": "COMPLETED",
+          "at": "2026-12-18T04:00:34Z",
+          "message": "Separate CPU evidence refinement: 55 cues, 3 source-card names, 44 reference-supported links, 11 unresolved; previous dubbed video unchanged"
         }
       ],
       "detected_language": "zh",
@@ -721,7 +728,49 @@
           "Unresolved character names and face links remain null rather than guessed.",
           "Speech longer than timing bounds may be trimmed; review timing details."
         ]
-      }
+      },
+      "refinement_quality": {
+        "dialogue_count": 55,
+        "expected_dialogue_count": 55,
+        "dialogue_count_delta": 0,
+        "speaker_count": 3,
+        "expected_speaker_count": 3,
+        "speaker_count_mode": "reviewed_reference_comparison",
+        "speaker_count_is_independent_validation": false,
+        "unresolved_speaker_lines": 11,
+        "unresolved_face_lines": 11,
+        "unnamed_lines": 11,
+        "review_required": true,
+        "accuracy_status": "not_measured_without_timestamped_ground_truth",
+        "warnings": [
+          "55 cues match the benchmark, but word preservation and count agreement do not prove correct transcription or sentence boundaries.",
+          "44 speaker assignments are reference-supported candidates, not ground-truth verified identities; 11 remain unresolved.",
+          "Name cards were read from source frames and corroborated by vertical OCR, with manual review for low-confidence names.",
+          "The CTC timing audit has 120/320 words below 0.1 confidence; it was not applied to the production timeline.",
+          "No new Vietnamese subtitles, TTS audio, or dubbed video were generated in this refinement."
+        ],
+        "reference_supported_speaker_lines": 44,
+        "speaker_candidate_counts": {
+          "SPK_LU": 27,
+          "SPK_XIA_MINGYAO": 11,
+          "SPK_XIA_KUNSHAN": 17
+        },
+        "reference_supported_speaker_counts": {
+          "SPK_LU": 22,
+          "SPK_XIA_MINGYAO": 8,
+          "SPK_XIA_KUNSHAN": 14
+        },
+        "name_cards_verified": 3,
+        "face_detection_frames": 428,
+        "face_sample_frames": 491,
+        "independent_accuracy_verified": false,
+        "new_kaggle_submissions": 0,
+        "local_regression_tests_passed": 18,
+        "recognized_word_text_preserved": true
+      },
+      "refinement_status": "REVIEW_REQUIRED",
+      "refinement_review_required": true,
+      "refinement_code_commit": "9eb2cce2d1d419100d6dd34d2531d4242392cc1c"
     }
   }
 }
