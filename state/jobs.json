@@ -1,7 +1,7 @@
 {
   "_comment": "LIVE state file on branch pipeline-state. Edited by core/github_sync.py via GitHub Contents API.",
   "version": 1,
-  "updated_at": "2026-12-18T02:57:32Z",
+  "updated_at": "2026-12-18T02:58:17Z",
   "jobs": {
     "demo_001": {
       "job_id": "demo_001",
@@ -94,8 +94,8 @@
         ]
       },
       "error": null,
-      "status": "PERCEPTION_RUNNING",
-      "updated_at": "2026-12-18T02:57:32Z",
+      "status": "PERCEPTION_COMPLETED",
+      "updated_at": "2026-12-18T02:58:17Z",
       "scripts": {
         "perception_raw": "state/jobs/e2e-character-lock/perception_raw.json"
       },
@@ -141,23 +141,29 @@
           "status": "PERCEPTION_RUNNING",
           "at": "2026-12-18T02:57:32Z",
           "message": "Perception phase started on 2x T4"
+        },
+        {
+          "phase": 1,
+          "status": "PERCEPTION_COMPLETED",
+          "at": "2026-12-18T02:58:17Z",
+          "message": "Perception phase complete: 54 segments, 3 speaker clusters"
         }
       ],
       "detected_language": "zh",
       "speaker_count": 3,
-      "dialogue_count": 55,
+      "dialogue_count": 54,
       "perception_quality": {
-        "dialogue_count": 55,
+        "dialogue_count": 54,
         "expected_dialogue_count": 55,
-        "dialogue_count_delta": 0,
+        "dialogue_count_delta": -1,
         "speaker_count": 3,
         "expected_speaker_count": 3,
         "speaker_count_mode": "operator_constrained",
         "speaker_count_is_independent_validation": false,
         "unresolved_speaker_lines": 0,
-        "unresolved_face_lines": 55,
-        "unnamed_lines": 55,
-        "review_required": false,
+        "unresolved_face_lines": 54,
+        "unnamed_lines": 54,
+        "review_required": true,
         "accuracy_status": "not_measured_without_timestamped_ground_truth",
         "warnings": [
           "Matching counts alone does not establish correct dialogue, speaker, or face attribution.",
@@ -165,7 +171,7 @@
         ],
         "visual_enrichment_status": "complete",
         "ocr_label_count": 72,
-        "face_count": 22
+        "face_count": 15
       },
       "reuse_perception_checkpoint": true,
       "speaker_model": "speechbrain/spkrec-ecapa-voxceleb"
