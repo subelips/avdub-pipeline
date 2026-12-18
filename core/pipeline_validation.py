@@ -43,7 +43,13 @@ def validate_word_preservation(source: list[dict], refined: list[dict]) -> dict:
     for row in refined:
         for word in row.get("words", []):
             start, end = float(word["start"]), float(word["end"])
-            if not math.isfinite(start) or not math.isfinite(end) or not row["start"] <= start < end <= row["end"] + 1e-6:
+            # Whisper rounds sub-3ms characters to start == end (zero-duration
+            # words). Those are legitimate verbatim ASR artifacts, kept by the
+            # Counter check above; accept start == end but still reject inverted
+            # (start > end), non-finite, and out-of-cue intervals.
+            if (not math.isfinite(start) or not math.isfinite(end)
+                    or not row["start"] - 1e-6 <= start <= row["end"] + 1e-6
+                    or not start <= end <= row["end"] + 1e-6):
                 raise ValueError("Invalid or out-of-cue ASR word interval")
         if normalized(row["text"]) != normalized("".join(w["word"] for w in row.get("words", []))):
             raise ValueError("Refined text does not match its preserved ASR words")

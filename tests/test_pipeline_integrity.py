@@ -59,6 +59,22 @@ class PipelineIntegrityTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_word_preservation(source, bad)
 
+    def test_zero_duration_whisper_word_is_preserved_and_accepted(self):
+        # Whisper rounds sub-3ms chars to start == end; the reviewed manifest
+        # has such words. They are legitimate and must not fail the gate, while
+        # inverted/non-finite/out-of-cue intervals still must.
+        source = [{"index": 0, "start": 78.7, "end": 78.8, "text": "氏买", "words": [
+            {"word": "氏", "start": 78.74, "end": 78.74},
+            {"word": "买", "start": 78.74, "end": 78.74}]}]
+        lines = refine_aligned(source, [], [])
+        audit = validate_word_preservation(source, lines)
+        self.assertTrue(audit["asr_words_preserved"])
+        # Inverted interval must still be rejected.
+        bad = copy.deepcopy(lines)
+        bad[0]["words"][0]["end"] = bad[0]["words"][0]["start"] - 0.01
+        with self.assertRaises(ValueError):
+            validate_word_preservation(source, bad)
+
     def test_asr_text_word_disagreement_is_a_review_flag(self):
         source = [{"index": 0, "text": "你好", "start": 0, "end": .5, "words": [{"word": "你", "start": 0, "end": .5}]}]
         audit = validate_word_preservation(source, refine_aligned(source, [], []))
