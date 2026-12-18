@@ -1,4 +1,7 @@
-"""Chinese OCR, anonymous persistent face IDs, and conservative visual labels."""
+"""Independent face tracking and conservative visual label interpretation.
+
+Text detection/recognition lives in speech_ocr and requires ASR timestamps.
+"""
 from __future__ import annotations
 
 import json
@@ -12,7 +15,6 @@ from .utils import empty_cache, logger
 
 def collect_visual(video_path: str, work: Path, interval: float = 0.25) -> dict:
     import cv2
-    import easyocr
     import numpy as np
     import requests
 
@@ -28,13 +30,12 @@ def collect_visual(video_path: str, work: Path, interval: float = 0.25) -> dict:
             p.write_bytes(r.content)
     detector = cv2.FaceDetectorYN.create(str(models / names["detector"][1]), "", (640, 640), 0.8, 0.3, 5000)
     recognizer = cv2.FaceRecognizerSF.create(str(models / names["recognizer"][1]), "")
-    reader = easyocr.Reader(["ch_sim", "en"], gpu=True, verbose=False)
     cap = cv2.VideoCapture(video_path)
     if not cap.isOpened():
         raise RuntimeError("Cannot open source video")
     fps = cap.get(cv2.CAP_PROP_FPS) or 25
     duration = cap.get(cv2.CAP_PROP_FRAME_COUNT) / fps
-    registry, timeline, cues, active = [], [], [], {}
+    registry, timeline = [], []
     previous = {}
     t = 0.0
     while t < duration:
@@ -82,70 +83,43 @@ def collect_visual(video_path: str, work: Path, interval: float = 0.25) -> dict:
                    float(row[2]) / small.shape[1], float(row[3]) / small.shape[0]]
             frame_faces.append({"face_id": fid, "bbox": [round(x, 4) for x in box], "mouth_motion": round(motion, 5), "recognition_similarity": round(max(scores, default=1), 4)})
         timeline.append({"time": round(t, 3), "faces": frame_faces})
-        # OCR full frame includes side titles/name cards, not just dialogue crop.
-        # Resize to 720 high to keep Chinese legible without 1080x1920 cost.
-        ocr_frame = cv2.resize(frame, (int(w * min(1, 960 / h)), min(h, 960)))
-        results = reader.readtext(ocr_frame, detail=1, paragraph=False, batch_size=8)
-        seen = set()
-        for polygon, text, confidence in results:
-            layout_info = {}
-            from .vertical_ocr import recognize_vertical
-            recovered = recognize_vertical(reader, ocr_frame, polygon)
-            if recovered and recovered[1] > confidence:
-                text, confidence, layout_info = recovered
-            text = str(text).strip()
-            if confidence < 0.3 or len(normalized(text)) < 2:
-                continue
-            poly = np.asarray(polygon, dtype=float)
-            ow, oh = ocr_frame.shape[1], ocr_frame.shape[0]
-            bbox = [float(poly[:, 0].min() / ow), float(poly[:, 1].min() / oh), float(poly[:, 0].max() / ow), float(poly[:, 1].max() / oh)]
-            key = None
-            for existing, item in active.items():
-                if item["end"] >= t - interval * 1.5 and abs(item["bbox"][1] - bbox[1]) < 0.05 and SequenceMatcher(None, normalized(item["text"]), normalized(text)).ratio() >= 0.8:
-                    key = existing
-                    break
-            if key is None:
-                key = len(cues)
-                cue = {"label_id": f"OCR_{key + 1:04d}", "start": round(t, 3), "end": round(min(t + interval, duration), 3),
-                       "text": text, "confidence": round(float(confidence), 3), "bbox": [round(x, 4) for x in bbox],
-                       "category": "unclassified", "category_status": "pending", "samples": 1, **layout_info}
-                cues.append(cue)
-                active[key] = cue
-            else:
-                cue = active[key]
-                cue["end"] = round(min(t + interval, duration), 3)
-                cue["samples"] += 1
-                if confidence > cue["confidence"]:
-                    cue["text"], cue["confidence"] = text, round(float(confidence), 3)
-            seen.add(key)
-        active = {k: v for k, v in active.items() if k in seen}
         if int(t / interval) % 40 == 0:
-            logger.info("Visual %.1f/%.1fs: %d face identities, %d OCR cues", t, duration, len(registry), len(cues))
+            logger.info("Faces %.1f/%.1fs: %d episode-local identities", t, duration, len(registry))
         t += interval
     cap.release()
-    del reader
     empty_cache()
     return {"face_registry": [{k: v for k, v in f.items() if k != "embedding"} for f in registry],
-            "face_timeline": timeline, "ocr_timeline": cues, "video_duration_sec": round(duration, 3)}
+            "face_timeline": timeline, "ocr_timeline": [], "visual_timeline": [],
+            "video_duration_sec": round(duration, 3)}
 
 
-def enrich_labels(video_path: str, visual: dict, model_id: str, max_frames: int = 40) -> list[dict]:
+def enrich_labels(video_path: str, visual: dict, model_id: str, max_frames: int = 40, *, sample_times: list[float] | None = None) -> list[dict]:
     import cv2
+    if max_frames <= 0:
+        raise ValueError("max_frames must be positive")
+    duration = visual["video_duration_sec"]
+    cues = visual["ocr_timeline"]
+    if sample_times is None:
+        sample_times = sorted(set([round(i * duration / max_frames, 2) for i in range(max_frames)] +
+                                  [round(c["start"] + 0.1, 2) for c in cues if c["bbox"][1] < 0.45 and c["samples"] >= 2]))
+    else:
+        sample_times = sorted(set(sample_times))
+    if not sample_times:
+        return []
+    # Cover the entire episode instead of keeping only the earliest frames.
+    if len(sample_times) > max_frames * 2:
+        last = len(sample_times) - 1
+        sample_times = [sample_times[round(i * last / (max_frames * 2 - 1))] for i in range(max_frames * 2)]
     import torch
     from PIL import Image
     from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
-
     processor = AutoProcessor.from_pretrained(model_id, min_pixels=128 * 28 * 28, max_pixels=384 * 28 * 28)
     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(model_id, torch_dtype=torch.float16, device_map={"": "cuda:0"}, attn_implementation="sdpa").eval()
     cap = cv2.VideoCapture(video_path)
-    duration = visual["video_duration_sec"]
-    cues = visual["ocr_timeline"]
-    sample_times = sorted(set([round(i * duration / max_frames, 2) for i in range(max_frames)] +
-                              [round(c["start"] + 0.1, 2) for c in cues if c["bbox"][1] < 0.45 and c["samples"] >= 2]))
-    sample_times = sample_times[:max_frames * 2]
     out = []
     for t in sample_times:
-        cap.set(cv2.CAP_PROP_POS_MSEC, t * 1000)
+        fps = cap.get(cv2.CAP_PROP_FPS) or 25
+        cap.set(cv2.CAP_PROP_POS_FRAMES, round(t * fps))
         ok, frame = cap.read()
         if not ok:
             continue

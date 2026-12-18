@@ -49,6 +49,7 @@ SHARED_ENV_KEYS: List[str] = [
     "TRANSLATION_MODEL",
     "VIENEU_FUSED_FRAME",
     "OCR_LANG",
+    "OCR_USE_GPU",
     "VLM_MODEL",
     "TTS_MODEL",
     "MAX_CHARS_PER_LINE",

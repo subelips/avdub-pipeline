@@ -5,7 +5,8 @@ GPU layout (2x NVIDIA T4 15GB):
   cuda:0  faster-whisper large-v3 (FP16) -> word timestamps + transcript
           Demucs htdemucs (subprocess)   -> vocals.wav / no_vocals.wav
           WavLM speaker embeddings       -> audio turns + ref WAVs
-  cuda:1  Chinese OCR + YuNet/SFace + Qwen-VL (scene/character context)
+  cuda:1  YuNet/SFace face tracking concurrently with the audio worker;
+          then PaddleOCR DB + Qwen-VL after ASR timestamps are available.
 
 Outputs:
   - Release assets: no_vocals.wav, vocals.wav, ref_speaker_X.wav
@@ -287,29 +288,51 @@ def worker_audio(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any]
 
 
 # =========================================================================== #
-# WORKER B - cuda:1 : Chinese OCR + persistent face identities + Qwen-VL labels
+# WORKER B - cuda:1 : independent face tracking (no text recognition)
 # =========================================================================== #
 def worker_visual(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any]]:
-    from core.vision_identity import collect_visual, enrich_labels
+    from core.vision_identity import collect_visual
     work = Path(cfg["work_dir"])
     if cfg.get("perception_checkpoint"):
         from core.face_reconcile import reconcile
         cached = json.loads(Path(cfg["perception_checkpoint"]).read_text())
-        visual = {k: cached[k] for k in ("face_registry", "face_timeline", "ocr_timeline", "visual_timeline")}
-        visual["video_duration_sec"] = cached["duration_sec"]
-        visual["visual_enrichment_status"] = cached["quality"]["visual_enrichment_status"]
+        visual = {k: cached[k] for k in ("face_registry", "face_timeline")}
+        visual.update(video_duration_sec=cached["duration_sec"], ocr_timeline=[], visual_timeline=[])
         visual = reconcile(visual, work, cfg["assets_base"])
+        # Old full-video OCR must not bypass the new ASR-only policy.
         return [{"index": chunk[0]["index"], "payload": visual}]
-    visual = collect_visual(str(cfg["video_path"]), work, cfg.get("ocr_interval_sec", 0.25))
+    visual = collect_visual(str(cfg["video_path"]), work)
+    return [{"index": chunk[0]["index"], "payload": visual}]
+
+
+def worker_speech_ocr(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any]]:
+    """Run only after ASR has supplied source speech timestamps."""
+    from core.speech_ocr import collect_speech_ocr
+    task = chunk[0]
+    visual = task["visual"]
+    visual.update(collect_speech_ocr(str(cfg["video_path"]), Path(cfg["work_dir"]),
+        task["asr_segments"], interval=cfg["ocr_interval_sec"], lang=cfg["ocr_lang"],
+        use_gpu=cfg["ocr_use_gpu"]))
+    return [{"index": task["index"], "payload": visual}]
+
+
+def worker_visual_labels(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any]]:
+    """A separate process releases Paddle's native GPU memory before Qwen loads."""
+    from core.vision_identity import enrich_labels
+    task = chunk[0]
+    visual = task["visual"]
     try:
-        visual["visual_timeline"] = enrich_labels(str(cfg["video_path"]), visual, cfg["vlm_model"], cfg.get("max_visual_frames", 40))
-        visual["visual_enrichment_status"] = "complete"
+        # Text-bearing VLM interpretation also uses only the gated frames.
+        times = visual["ocr_sampling"]["sampled_timestamps"]
+        visual["visual_timeline"] = enrich_labels(str(cfg["video_path"]), visual,
+            cfg["vlm_model"], cfg.get("max_visual_frames", 40), sample_times=times)
+        visual["visual_enrichment_status"] = "complete" if times else "skipped_no_speech_frames"
     except Exception as exc:
         logger.warning("Visual labels unavailable: %s", exc)
         visual["visual_timeline"] = []
         visual["visual_enrichment_status"] = "failed"
         visual["visual_enrichment_error"] = str(exc)[:500]
-    return [{"index": chunk[0]["index"], "payload": visual}]
+    return [{"index": task["index"], "payload": visual}]
 
 
 # =========================================================================== #
@@ -326,7 +349,7 @@ def run(job_id: str, settings: Settings) -> None:
         job_id, {}, phase=PHASE, status=STATUS_PERCEPTION_RUNNING,
         message="Perception phase started on 2x T4",
     )
-    tg.phase_started(PHASE, job_id, "Whisper+Demucs on cuda:0 | OCR+Qwen-VL on cuda:1")
+    tg.phase_started(PHASE, job_id, "Audio + faces in parallel; PaddleOCR DB runs after ASR, inside speech timestamps only")
 
     try:
         job = gh.get_job(job_id)
@@ -358,6 +381,7 @@ def run(job_id: str, settings: Settings) -> None:
             "ocr_lang": settings.ocr_lang,
             "vlm_model": settings.vlm_model,
             "ocr_interval_sec": float(os.environ.get("OCR_INTERVAL_SEC", "0.25")),
+            "ocr_use_gpu": os.environ.get("OCR_USE_GPU", "true").lower() not in ("false", "0", "no"),
             "vlm_interval_sec": float(os.environ.get("VLM_INTERVAL_SEC", "6.0")),
             "max_visual_frames": int(os.environ.get("MAX_VISUAL_FRAMES", "40")),
         }
@@ -376,6 +400,17 @@ def run(job_id: str, settings: Settings) -> None:
         )
         audio_res = next(r["payload"] for r in results if r["index"] == 0)
         visual_res = next(r["payload"] for r in results if r["index"] == 1)
+        # ASR is a hard dependency for OCR; do not scan first and filter later.
+        ocr_results = run_on_gpus(__name__, "worker_speech_ocr",
+            [{"index": 0, "visual": visual_res, "asr_segments": audio_res["segments"]}],
+            gpus=[settings.gpus[1]], timeout=int(os.environ.get("PERCEPTION_TIMEOUT_SEC", "10800")),
+            module_path=str(Path(__file__).resolve()), **cfg)
+        visual_res = ocr_results[0]["payload"]
+        label_results = run_on_gpus(__name__, "worker_visual_labels",
+            [{"index": 0, "visual": visual_res}], gpus=[settings.gpus[1]],
+            timeout=int(os.environ.get("PERCEPTION_TIMEOUT_SEC", "10800")),
+            module_path=str(Path(__file__).resolve()), **cfg)
+        visual_res = label_results[0]["payload"]
 
         from core.identity import refine_dialogue, fuse_identities, quality_report
         from core.vision_identity import classify_dialogue_by_asr
@@ -425,6 +460,12 @@ def run(job_id: str, settings: Settings) -> None:
             quality["speaker_reference_model"] = comparison["model"]
         quality["visual_enrichment_status"] = visual_res["visual_enrichment_status"]
         quality["ocr_label_count"] = len(visual_res["ocr_timeline"])
+        quality["ocr_engine"] = "paddleocr"
+        quality["ocr_detection_algorithm"] = "DB"
+        quality["ocr_sampling_policy"] = "asr_speech_only"
+        quality["ocr_sampled_frames"] = visual_res["ocr_sampling"]["sampled_frames"]
+        quality["ocr_outside_speech_frames"] = visual_res["ocr_sampling"]["outside_speech_frames"]
+        quality["silent_screen_labels_may_be_missed"] = True
         quality["face_count"] = len(visual_res["face_registry"])
         perception_doc = {
             "job_id": job_id,
@@ -441,6 +482,7 @@ def run(job_id: str, settings: Settings) -> None:
             "face_timeline": visual_res["face_timeline"],
             "quality": quality,
             "ocr_timeline": visual_res["ocr_timeline"],
+            "ocr_sampling": visual_res["ocr_sampling"],
             "visual_timeline": visual_res["visual_timeline"],
             "artifacts": {
                 "no_vocals": "no_vocals.wav",

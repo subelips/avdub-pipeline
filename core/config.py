@@ -105,7 +105,7 @@ class Settings:
     whisper_model: str = "large-v3"
     demucs_model: str = "htdemucs"
     wav2vec_model: str = "facebook/wav2vec2-base-960h"
-    ocr_lang: str = "ch_sim"
+    ocr_lang: str = "ch"
     vlm_model: str = "Qwen/Qwen2.5-VL-3B-Instruct"
     tts_model: str = "pnnbao-ump/VieNeu-TTS-v3-Turbo"
 
@@ -144,7 +144,7 @@ class Settings:
             whisper_model=str(_env("WHISPER_MODEL", "large-v3")),
             demucs_model=str(_env("DEMUCS_MODEL", "htdemucs")),
             wav2vec_model=str(_env("WAV2VEC_MODEL", "facebook/wav2vec2-base-960h")),
-            ocr_lang=str(_env("OCR_LANG", "ch_sim")),
+            ocr_lang=str(_env("OCR_LANG", "ch")),
             vlm_model=str(_env("VLM_MODEL", "Qwen/Qwen2.5-VL-3B-Instruct")),
             tts_model=str(_env("TTS_MODEL", "pnnbao-ump/VieNeu-TTS-v3-Turbo")),
             max_chars_per_line=_env_int("MAX_CHARS_PER_LINE", 220),

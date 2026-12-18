@@ -26,11 +26,23 @@ flowchart LR
 
 | Phase | `cuda:0` | `cuda:1` | Output chính |
 |---|---|---|---|
-| **perception** | Whisper-large-v3 (faster-whisper, FP16) → transcript + word timestamps; Demucs `htdemucs` → `vocals.wav` / `no_vocals.wav`; wav2vec2 → cluster giọng + `ref_speaker_X.wav` | PaddleOCR (hardsub) + Qwen-VL 4B (giới tính / tuổi / cảm xúc / hành động) | `perception_raw.json`, stems & ref WAVs |
-| **translation** | Qwen-VL 4B — sửa ASR đối chiếu OCR, gán `speaker_id` toàn tập, dịch tiếng Việt isochron, gắn emotion tag | Qwen-VL 4B — cùng nhiệm vụ, nửa còn lại (index lẻ) | `dub_script.json` |
+| **perception** | Whisper-large-v3 → source words/timestamps; Demucs `htdemucs` → vocals/background; WavLM speaker embeddings (reviewed ECAPA references when supplied) | YuNet/SFace faces in parallel; **then ASR-gated PaddleOCR DB + Qwen2.5-VL-3B** | `perception_raw.json`, OCR sampling audit, stems & ref WAVs |
+| **translation** | Qwen2.5-7B-Instruct — contextual Vietnamese translation; locked speaker/face IDs | Same model, remaining dialogue lines | `dub_script.json` |
 | **synthesis** | VieNeu-TTS v3 Turbo — `add_voice()` cache embedding → `infer_batch()` (index chẵn) | VieNeu-TTS v3 Turbo (index lẻ) | `final_dubbed_<job_id>.mp4` |
 
-FFmpeg chạy trên CPU (đa luồng): `atempo` bị **kẹp trong [0.85, 1.25]**, `apad`/`atrim` ép đúng timecode, `sidechaincompress` auto-ducking nhẹ BGM, `loudnorm` rồi mux copy video stream.
+FFmpeg runs on CPU. Complete-speech timing planning borrows available silence, flags playback above the preferred 1.25× rate, and rejects infeasible speech rather than truncating words. Background ducking and loudness normalization precede muxing.
+
+### PaddleOCR DB + ASR-only OCR
+
+- Runtime is pinned to `paddleocr==2.9.1`, `paddlepaddle-gpu==2.6.2`, NumPy 1.x and OpenCV 4.10. The recognizer is PP-OCRv4; text detection is explicitly `det_algorithm="DB"` (DBNet family).
+- Audio and face workers run concurrently. OCR starts **after** the audio worker returns ASR timestamps; it does not scan the full video and then filter results. PaddleOCR and Qwen-VL run in separate sequential processes to release native GPU memory between frameworks.
+- Word intervals are preferred over coarse ASR segment intervals. No positive inter-word silence is bridged. If word timestamps are unavailable, a nonempty ASR segment is the fallback.
+- Frames are sampled inside those intervals at `OCR_INTERVAL_SEC=0.25` by default, quantized to actual frame timestamps, and rechecked against the speech gate. Very short speech gets a frame when one exists inside the interval.
+- No ASR speech frames means no OCR model initialization or inference. Face tracking remains independent and continues during silence. Text-bearing VLM frame interpretation also uses the gated timestamps.
+- `ocr_sampling` records speech windows, sampled timestamps, failed reads, engine/version and the zero-outside-speech invariant. OCR spans represent sampled evidence, not exact overlay display durations.
+- Cached face/audio evidence can be reused, but cached full-video OCR cannot bypass the gate. Reviewed character evidence remains separate and unchanged.
+- **Trade-off:** name/time/location cards shown only during silence will not be newly OCR-read. This mode cannot provide complete silent-overlay coverage.
+- Local CPU smoke testing uses `paddlepaddle==2.6.2` instead of the GPU package. CPU success is not evidence of Kaggle/T4 runtime compatibility.
 
 ---
 
@@ -82,7 +94,7 @@ FFmpeg chạy trên CPU (đa luồng): `atempo` bị **kẹp trong [0.85, 1.25]*
 3. Tạo 3 Kaggle notebook **private** với slug `dubflow-perception`, `dubflow-translation`, `dubflow-synthesis` (hoặc để `kaggle kernels push` tạo lần đầu), bật **GPU T4 ×2** và **Internet**. Nếu account chưa có kernel, chạy `kaggle kernels push -p <kernel_dir>` thủ công một lần để đăng ký slug.
 4. Cài đặt gói VieNeu-TTS v3 Turbo theo wheel của nhà cung cấp trong cell pip của Synthesis phase (`requirements.txt` có chỗ dành riêng). Wrapper thử lần lượt `vienu`, `vienu_tts`, `vienu_tts_v3` và các chữ ký `add_voice` phổ biến.
 
-> **Lưu ý model:** `Qwen4-VL` / `Qwen3-VL` trong bản thiết kế không có checkpoint công khai. Mặc định dùng `Qwen/Qwen2-VL-4B-Instruct`; đổi qua env `VLM_MODEL` khi có checkpoint mới. Các model khác đều override được: `WHISPER_MODEL`, `DEMUCS_MODEL`, `WAV2VEC_MODEL`, `TTS_MODEL`.
+> **Current model defaults:** `Qwen/Qwen2.5-VL-3B-Instruct` interprets visual context; `Qwen/Qwen2.5-7B-Instruct` translates dialogue. Override with `VLM_MODEL` / `TRANSLATION_MODEL`. OCR uses Chinese PP-OCRv4 with DB detection, not EasyOCR.
 
 ---
 
