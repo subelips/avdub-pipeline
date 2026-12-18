@@ -28,58 +28,9 @@ def speaker_at(ts: float, turns: list[dict]) -> tuple[str | None, float]:
 
 
 def refine_dialogue(segments: list[dict], turns: list[dict], ocr: list[dict]) -> list[dict]:
-    """Split at grounded OCR subtitle transitions, pauses and audio turns."""
-    words = []
-    for s in segments:
-        source = s.get("words") or [{"word": s["text"], "start": s["start"], "end": s["end"]}]
-        words.extend({**w, "asr_index": s["index"]} for w in source if str(w.get("word", "")).strip())
-    words.sort(key=lambda w: (w["start"], w["end"]))
-    boundaries = []
-    for cue in ocr:
-        if cue.get("category") != "dialogue":
-            continue
-        near = [w for w in words if w["end"] >= cue["start"] - 0.5 and w["start"] <= cue["end"] + 0.5]
-        if not near:
-            continue
-        text = normalized("".join(w["word"] for w in near))
-        if SequenceMatcher(None, normalized(cue["text"]), text).ratio() < 0.35:
-            continue
-        nearest = min(words, key=lambda w: abs(w["start"] - cue["start"]))
-        if abs(nearest["start"] - cue["start"]) <= 0.7:
-            boundaries.append(nearest["start"])
-    groups, current = [], []
-    for word in words:
-        if current:
-            prev = current[-1]
-            sid, _ = speaker_at((word["start"] + word["end"]) / 2, turns)
-            pid, _ = speaker_at((prev["start"] + prev["end"]) / 2, turns)
-            cue_break = any(prev["start"] + 0.01 < b <= word["start"] + 0.01 for b in boundaries)
-            turn_break = sid and pid and sid != pid
-            pause_break = word["start"] - prev["end"] >= 0.38
-            sentence_break = bool(re.search(r"[。！？!?]$", prev["word"].strip()))
-            if (cue_break or turn_break or pause_break or sentence_break) and len(normalized("".join(w["word"] for w in current))) >= 2:
-                groups.append(current)
-                current = []
-        current.append(word)
-    if current:
-        groups.append(current)
-    out = []
-    for group in groups:
-        text = "".join(w["word"] for w in group).strip()
-        start, end = float(group[0]["start"]), float(group[-1]["end"])
-        votes = defaultdict(float)
-        for w in group:
-            sid, conf = speaker_at((w["start"] + w["end"]) / 2, turns)
-            if sid:
-                votes[sid] += max(0.01, w["end"] - w["start"]) * conf
-        ranked = sorted(votes.items(), key=lambda kv: kv[1], reverse=True)
-        sid = ranked[0][0] if ranked else None
-        confidence = ranked[0][1] / max(1e-9, sum(votes.values())) if ranked else 0
-        out.append({"index": len(out), "start": round(start, 3), "end": round(max(end, start + 0.1), 3),
-                    "text": text, "words": group, "source_asr_indices": sorted({w["asr_index"] for w in group}),
-                    "speaker_id": sid, "speaker_cluster_hint": sid,
-                    "speaker_confidence": round(confidence, 3), "speaker_status": "audio_clustered" if sid else "unresolved"})
-    return out
+    """Delegate to monotonic text alignment; preserve every recognized word."""
+    from .dialogue_alignment import refine_aligned
+    return refine_aligned(segments, turns, ocr)
 
 
 def fuse_identities(segments: list[dict], faces: list[dict], timeline: list[dict], ocr: list[dict], annotations: list[dict] | None = None) -> tuple[list[dict], list[dict]]:

@@ -157,8 +157,9 @@ def build_filter_script(
     for i, clip in enumerate(clips):
         target = max(0.2, float(clip["target_duration"]))
         generated = max(0.05, float(clip["generated_duration"]))
-        ratio = generated / target
-        ratio = max(atempo_min, min(atempo_max, ratio))
+        ratio = float(clip.get("applied_atempo", max(atempo_min, min(atempo_max, generated / target))))
+        if generated / ratio > target + 0.015:
+            raise ValueError(f"Dialogue {clip.get('index', i)} would lose spoken content; run complete-speech timing planning first")
         start_ms = int(round(float(clip["start"]) * 1000))
         lines.append(
             f"[{i}:a]aresample=48000,atempo={ratio:.5f},apad,"
@@ -323,12 +324,21 @@ def run(job_id: str, settings: Settings) -> None:
             )
         clips.sort(key=lambda c: c["index"])
 
+        from core.timing import plan_complete_speech
+        source_duration = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(video_path)], text=True).strip())
+        clips = plan_complete_speech(clips, source_duration, preferred_min=settings.atempo_min, preferred_max=settings.atempo_max)
+        by_clip = {c["index"]: c for c in clips}
+        for line in script["lines"]:
+            if line["index"] in by_clip:
+                line["source_end"] = line["end"]
+                line["end"] = round(line["start"] + by_clip[line["index"]]["target_duration"], 5)
         from core.deliverables import write_subtitles, synthesis_quality
         subtitles = write_subtitles(script["lines"], work)
         validation = synthesis_quality(script, clips, settings)
         gh.write_json(settings.state_script_path(job_id, "validation.json"), validation, f"synthesis validation for {job_id}")
         for subtitle in subtitles:
             gh.upload_asset(tag, subtitle, name=subtitle.name)
+        gh.write_json(settings.state_script_path(job_id, "dub_script_timed.json"), script, f"Complete-speech timeline for {job_id}")
         final_name = f"final_dubbed_{job_id}.mp4"
         final_path = mux_video(clips, bgm_path, video_path, work / final_name, settings)
 

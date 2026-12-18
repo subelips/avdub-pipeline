@@ -88,6 +88,11 @@ def collect_visual(video_path: str, work: Path, interval: float = 0.25) -> dict:
         results = reader.readtext(ocr_frame, detail=1, paragraph=False, batch_size=8)
         seen = set()
         for polygon, text, confidence in results:
+            layout_info = {}
+            from .vertical_ocr import recognize_vertical
+            recovered = recognize_vertical(reader, ocr_frame, polygon)
+            if recovered and recovered[1] > confidence:
+                text, confidence, layout_info = recovered
             text = str(text).strip()
             if confidence < 0.3 or len(normalized(text)) < 2:
                 continue
@@ -103,7 +108,7 @@ def collect_visual(video_path: str, work: Path, interval: float = 0.25) -> dict:
                 key = len(cues)
                 cue = {"label_id": f"OCR_{key + 1:04d}", "start": round(t, 3), "end": round(min(t + interval, duration), 3),
                        "text": text, "confidence": round(float(confidence), 3), "bbox": [round(x, 4) for x in bbox],
-                       "category": "unclassified", "category_status": "pending", "samples": 1}
+                       "category": "unclassified", "category_status": "pending", "samples": 1, **layout_info}
                 cues.append(cue)
                 active[key] = cue
             else:

@@ -380,13 +380,49 @@ def run(job_id: str, settings: Settings) -> None:
         from core.identity import refine_dialogue, fuse_identities, quality_report
         from core.vision_identity import classify_dialogue_by_asr
         classify_dialogue_by_asr(visual_res["ocr_timeline"], audio_res["segments"])
-        refined = refine_dialogue(audio_res["segments"], audio_res["speaker_turns"], visual_res["ocr_timeline"])
-        merged_segments, registry = fuse_identities(refined, visual_res["face_registry"],
-            visual_res["face_timeline"], visual_res["ocr_timeline"], visual_res["visual_timeline"])
+        reviewed = job.get("reviewed_character_evidence")
+        if reviewed:
+            from core.character_evidence import track_enrolled, attach_reviewed_evidence
+            from core.audio_reference import compare_original_audio
+            enrolled = track_enrolled(str(video_path), work, reviewed["character_enrollments"])
+            visual_res.update(enrolled)
+            refined = refine_dialogue(audio_res["segments"], [], visual_res["ocr_timeline"])
+            original_path = _extract_audio(video_path, work / "reference_original.wav")
+            original, original_sr = sf.read(str(original_path), dtype="float32", always_2d=True)
+            comparison = compare_original_audio(original, original_sr, refined,
+                reviewed["speaker_face_anchors"], work / "reference_model", device="cpu")
+            for seg, item in zip(refined, comparison["assignments"]):
+                seg.update(item)
+                seg["speaker_cluster_hint"] = item["speaker_id"]
+                seg["speaker_confidence"] = None
+            audio_res["diarization"] = {k:v for k,v in comparison.items() if k != "embedding_vectors"}
+            merged_segments, registry = attach_reviewed_evidence(refined, visual_res, reviewed)
+            # Explicit reference IDs must match the newly enrolled voices.
+            clusters = []
+            for anchor in reviewed["speaker_face_anchors"]:
+                chunks = [original[int(a["start"]*original_sr):int(a["end"]*original_sr)] for a in anchor["audio_intervals"]]
+                import numpy as np
+                reference = np.concatenate(chunks, axis=0)
+                name = f"ref_{anchor['speaker_id']}.wav"
+                sf.write(str(work / name), reference, original_sr, subtype="PCM_16")
+                clusters.append({"id":anchor["speaker_id"], "ref_wav":name,
+                                 "duration_sec":len(reference)/original_sr, "reference_quality":"reviewed_source_intervals"})
+            audio_res["speaker_clusters"] = clusters
+            for seg in merged_segments:
+                labels = [c for c in visual_res["ocr_timeline"] if c["start"] < seg["end"] and c["end"] > seg["start"]]
+                seg.update({"ocr_labels":labels, "ocr_text":[c["text"] for c in labels if c.get("category") == "dialogue"]})
+        else:
+            refined = refine_dialogue(audio_res["segments"], audio_res["speaker_turns"], visual_res["ocr_timeline"])
+            merged_segments, registry = fuse_identities(refined, visual_res["face_registry"],
+                visual_res["face_timeline"], visual_res["ocr_timeline"], visual_res["visual_timeline"])
         for seg in merged_segments:
             mid = (seg["start"] + seg["end"]) / 2
             seg["visual_context"] = min(visual_res["visual_timeline"], key=lambda v: abs(v["time"] - mid), default={})
         quality = quality_report(merged_segments, registry, job.get("expected_dialogue_count"), job.get("expected_speakers"))
+        if reviewed:
+            quality["speaker_count_mode"] = "reviewed_reference_comparison"
+            quality["speaker_count_is_independent_validation"] = False
+            quality["speaker_reference_model"] = comparison["model"]
         quality["visual_enrichment_status"] = visual_res["visual_enrichment_status"]
         quality["ocr_label_count"] = len(visual_res["ocr_timeline"])
         quality["face_count"] = len(visual_res["face_registry"])
@@ -445,6 +481,12 @@ def run(job_id: str, settings: Settings) -> None:
             message=f"Perception phase complete: {len(merged_segments)} segments, "
                     f"{len(audio_res['speaker_clusters'])} speaker clusters",
         )
+        if job.get("strict_review_gate", True) and (quality["unresolved_speaker_lines"] or quality["unresolved_face_lines"] or quality["dialogue_count_delta"] not in (None, 0)):
+            gh.update_job(job_id, {"review_required":True, "review_gate":"identity_or_segmentation"},
+                phase=PHASE, status=STATUS_PERCEPTION_COMPLETED,
+                message="Perception evidence saved; unresolved identities or segmentation block automatic voice cloning")
+            tg.phase_completed(PHASE, job_id, "Evidence ready; manual review required before translation/synthesis")
+            return
         gh.send_dispatch(
             DONE_EVENTS[PHASE],
             {
