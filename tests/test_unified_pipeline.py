@@ -128,6 +128,17 @@ class UnifiedPipelineTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             unified_pipeline._overlay_review(fresh, self.reviewed, self.settings)
 
+    def test_seed_job_forces_fresh_perception_and_evidence(self):
+        raw = {"job_id": "test-job", "reuse_perception_checkpoint": True,
+               "status": "COMPLETED"}
+        seeded = unified_pipeline.seed_unified_job(raw, self.reviewed)
+        self.assertFalse(seeded["reuse_perception_checkpoint"])
+        self.assertEqual(seeded["expected_speakers"], 3)
+        self.assertEqual(seeded["expected_dialogue_count"], 55)
+        self.assertTrue(seeded["reviewed_character_evidence"]["speaker_face_anchors"])
+        # input must not be mutated
+        self.assertTrue(raw["reuse_perception_checkpoint"])
+
     def test_local_handoff_roundtrip(self):
         job = self._seed_job()
         h = LocalHandoff(job, self.tmp / "ho")

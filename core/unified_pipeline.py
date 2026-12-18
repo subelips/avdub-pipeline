@@ -51,6 +51,23 @@ def _load_reviewed(path: Optional[Path]) -> Dict[str, Any]:
     return json.loads(candidate.read_text(encoding="utf-8"))
 
 
+def seed_unified_job(raw_job: Dict[str, Any], reviewed: Dict[str, Any]) -> Dict[str, Any]:
+    """Build the in-process job from live state + reviewed evidence.
+
+    Forces a fresh perception run even if the live job previously requested a
+    checkpoint reuse, because a checkpoint is not seeded into the local handoff.
+    """
+    evidence = reviewed.get("character_evidence") or {}
+    if not evidence.get("character_enrollments") or not evidence.get("speaker_face_anchors"):
+        raise ValueError("Reviewed manifest lacks character evidence to seed perception")
+    job = copy.deepcopy(raw_job)
+    job["reviewed_character_evidence"] = evidence
+    job["expected_speakers"] = len(evidence["speaker_face_anchors"])
+    job["expected_dialogue_count"] = len(reviewed.get("segments", [])) or None
+    job["reuse_perception_checkpoint"] = False
+    return job
+
+
 def _overlay_review(fresh: Dict[str, Any], reviewed: Dict[str, Any], settings: Settings) -> Dict[str, Any]:
     """Apply the frame-reviewed semantic decisions to a fresh perception doc.
 
@@ -117,15 +134,9 @@ def run_unified(job_id: str, settings: Settings, reviewed_manifest_path: Optiona
 
     reviewed = _load_reviewed(reviewed_manifest_path)
     evidence = reviewed.get("character_evidence") or {}
-    if not evidence.get("character_enrollments") or not evidence.get("speaker_face_anchors"):
-        raise ValueError("Reviewed manifest lacks character evidence to seed perception")
-
     # Seed the job that the in-process stages will see.
-    job = copy.deepcopy(raw_job)
+    job = seed_unified_job(raw_job, reviewed)
     job["job_id"] = job_id
-    job["reviewed_character_evidence"] = evidence
-    job["expected_speakers"] = len(evidence["speaker_face_anchors"])
-    job["expected_dialogue_count"] = len(reviewed.get("segments", [])) or None
 
     # One-time download of the source video from the real release.
     seed = work / "seed_assets"
