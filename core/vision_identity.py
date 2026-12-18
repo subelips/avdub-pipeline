@@ -119,7 +119,26 @@ def enrich_labels(video_path: str, visual: dict, model_id: str, max_frames: int 
         sample_times = [sample_times[round(i * last / (max_frames * 2 - 1))] for i in range(max_frames * 2)]
     import torch
     from PIL import Image
-    from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
+
+    def _vlm_symbols():
+        # transformers reorganised its lazy exports between 4.x and 5.x, and
+        # some Kaggle images expose the top-level names inconsistently. Try the
+        # canonical exports, then the concrete module paths.
+        errors = []
+        try:
+            from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
+            return AutoProcessor, Qwen2_5_VLForConditionalGeneration
+        except ImportError as first:  # pragma: no cover - env-specific
+            errors.append(str(first))
+        try:
+            from transformers.models.auto.processing_auto import AutoProcessor
+            from transformers.models.qwen2_5_vl import Qwen2_5_VLForConditionalGeneration
+            return AutoProcessor, Qwen2_5_VLForConditionalGeneration
+        except ImportError as second:  # pragma: no cover - env-specific
+            errors.append(str(second))
+        raise ImportError("Qwen2.5-VL transformers symbols unavailable: " + " | ".join(errors))
+
+    AutoProcessor, Qwen2_5_VLForConditionalGeneration = _vlm_symbols()
     processor = AutoProcessor.from_pretrained(model_id, min_pixels=128 * 28 * 28, max_pixels=384 * 28 * 28)
     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(model_id, torch_dtype=torch.float16, device_map={"": "cuda:0"}, attn_implementation="sdpa").eval()
     cap = cv2.VideoCapture(video_path)

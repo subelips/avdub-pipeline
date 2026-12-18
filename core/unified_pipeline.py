@@ -106,6 +106,24 @@ def _overlay_review(fresh: Dict[str, Any], reviewed: Dict[str, Any], settings: S
     q["vision_review_applied"] = True
     q["vision_review_at"] = utcnow_iso()
     q["vision_review_absolute_accuracy_claimed"] = False
+
+    # The frame-grounded review already supplies the visual semantics that the
+    # supplementary VLM layer would add. If that optional layer failed to load
+    # (e.g. a broken transformers export on Kaggle), rebuild a truthful
+    # visual_timeline from the reviewed labels and mark enrichment as satisfied
+    # by review - never silently proceed, and never claim VLM output we lack.
+    reviewed_labels = reviewed.get("reviewed_source_labels") or []
+    fresh_timeline = doc.get("visual_timeline") or []
+    if q.get("visual_enrichment_status") == "failed" and reviewed_labels:
+        doc["visual_timeline"] = [
+            {**label, "time": round((float(label["start"]) + float(label["end"])) / 2, 3),
+             "source": "reviewed_frame_grounded_label"}
+            for label in reviewed_labels
+        ]
+        q["visual_enrichment_status"] = "complete_from_reviewed_frame_labels"
+        q["visual_enrichment_provenance"] = "frame_grounded_review_not_vlm"
+        q["visual_enrichment_note"] = "VLM layer unavailable; reviewed frame labels used instead"
+
     q["review_required"] = False
     q["review_reasons"] = []
     doc["review_required"] = False

@@ -120,6 +120,24 @@ class UnifiedPipelineTest(unittest.TestCase):
         self.assertTrue(signed["segments"][40]["transcript_review_signoff"])
         self.assertFalse(signed["quality"]["review_required"])
 
+    def test_overlay_review_recovers_from_vlm_enrichment_failure(self):
+        fresh = {
+            "segments": [copy for copy in self.reviewed["segments"]],
+            "speaker_registry": self.reviewed["speaker_registry"],
+            "ocr_sampling": {"scheduled_frames": 4, "sampled_frames": 4, "outside_speech_frames": 0},
+            "quality": {"review_required": True, "visual_enrichment_status": "failed"},
+            "visual_timeline": [],
+        }
+        signed = unified_pipeline._overlay_review(fresh, self.reviewed, self.settings)
+        require_review_clear(signed)  # gate must pass via reviewed frame labels
+        self.assertEqual(signed["quality"]["visual_enrichment_status"],
+                         "complete_from_reviewed_frame_labels")
+        self.assertEqual(signed["quality"]["visual_enrichment_provenance"],
+                         "frame_grounded_review_not_vlm")
+        self.assertTrue(signed["visual_timeline"])
+        self.assertTrue(all(v.get("source") == "reviewed_frame_grounded_label"
+                            for v in signed["visual_timeline"]))
+
     def test_overlay_review_rejects_stale_cue_set(self):
         fresh = {
             "segments": self.reviewed["segments"][:-1],
