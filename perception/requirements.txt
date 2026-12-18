@@ -1,19 +1,14 @@
-# Perception phase - Perception & source separation
-# NOTE: Kaggle's 2026 image ships Python 3.13. ``paddlepaddle-gpu`` has NO cp313
-# wheel, so use the unified ``paddlepaddle`` 3.x package (auto-detects the T4).
-# Pin transformers to 4.x: 5.x removed AutoModelForVision2Seq and changed the
-# Qwen2-VL processor API that this kernel relies on.
+# perception: Chinese OCR, speaker-trained diarization, visual identities
 faster-whisper>=1.0.3,<2
 demucs>=4.1.0,<5
-datasets[audio]>=2.18,<4
 soundfile>=0.12
 librosa>=0.10
 scikit-learn>=1.4
+scipy>=1.13
 opencv-python-headless>=4.9
 pillow>=10.2
-paddlepaddle>=3.0,<3.4
-paddleocr>=3.0,<3.9
-transformers>=4.45,<5
+easyocr>=1.7.2,<2
+transformers==4.57.6
 accelerate>=0.34
 sentencepiece>=0.2
 qwen-vl-utils>=0.0.8

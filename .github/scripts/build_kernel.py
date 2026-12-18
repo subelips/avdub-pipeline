@@ -45,6 +45,9 @@ SHARED_ENV_KEYS: List[str] = [
     "WHISPER_MODEL",
     "DEMUCS_MODEL",
     "WAV2VEC_MODEL",
+    "SPEAKER_MODEL",
+    "TRANSLATION_MODEL",
+    "VIENEU_FUSED_FRAME",
     "OCR_LANG",
     "VLM_MODEL",
     "TTS_MODEL",
@@ -98,7 +101,7 @@ def make_notebook(
         f"_ENV = json.loads(base64.b64decode({env_blob!r}).decode('utf-8'))\n"
         "os.environ.update({k: str(v) for k, v in _ENV.items()})\n"
         "sys.path.insert(0, os.getcwd())\n"
-        "print('[dubflow] recovered', len(_FILES), 'files; env keys:', len(_ENV))\n"
+        "print('[pipeline] recovered', len(_FILES), 'files; env keys:', len(_ENV))\n"
     )
 
     return {
@@ -127,7 +130,7 @@ def make_notebook(
                 "source": [
                     "import subprocess, sys\n",
                     "subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-q', '-r', 'requirements.txt'])\n",
-                    "print('[dubflow] dependencies installed')\n",
+                    "print('[pipeline] dependencies installed')\n",
                 ],
             },
             {
@@ -197,7 +200,7 @@ def main() -> None:
         if key in os.environ:
             runtime_env[key] = os.environ[key]
     runtime_env["JOB_ID"] = args.job_id
-    runtime_env.setdefault("WORK_DIR", "/tmp/dubflow")
+    runtime_env.setdefault("WORK_DIR", "/tmp/pipeline")
     runtime_env.setdefault("STATE_BRANCH", "pipeline-state")
     if "GITHUB_REPOSITORY" not in runtime_env and runtime_env.get("GITHUB_REPOSITORY_OWNER"):
         runtime_env["GITHUB_REPOSITORY"] = f"{runtime_env['GITHUB_REPOSITORY_OWNER']}/repo"

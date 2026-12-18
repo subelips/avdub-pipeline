@@ -84,7 +84,7 @@ class GitHubClient:
                 "Authorization": f"Bearer {settings.github_token}",
                 "Accept": "application/vnd.github+json",
                 "X-GitHub-Api-Version": "2022-11-28",
-                "User-Agent": "dubflow-pipeline/1.0",
+                "User-Agent": "pipeline-pipeline/1.0",
             }
         )
 
@@ -279,7 +279,7 @@ class GitHubClient:
                 self._put_blob(
                     self.settings.state_path,
                     (json.dumps(doc, ensure_ascii=False, indent=2) + "\n").encode("utf-8"),
-                    f"[dubflow] {job_id}: {status}",
+                    f"[pipeline] {job_id}: {status}",
                     branch,
                     current["sha"] if current else None,
                 )

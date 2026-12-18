@@ -205,7 +205,7 @@ def run_on_gpus(
         proc = ctx.Process(
             target=_gpu_worker,
             args=(module_name, module_path, name, gpu, chunk, kwargs, child_conn),
-            name=f"dubflow-gpu{gpu}",
+            name=f"pipeline-gpu{gpu}",
             daemon=False,
         )
         proc.start()

@@ -96,7 +96,7 @@ class Settings:
     release_tag_prefix: str = "job-"
     job_id: Optional[str] = None
     source_video_asset: str = "source.mp4"
-    work_dir: Path = field(default_factory=lambda: Path(os.environ.get("WORK_DIR", "/tmp/dubflow")))
+    work_dir: Path = field(default_factory=lambda: Path(os.environ.get("WORK_DIR", "/tmp/pipeline")))
 
     telegram_bot_token: Optional[str] = None
     telegram_chat_id: Optional[str] = None
@@ -105,9 +105,9 @@ class Settings:
     whisper_model: str = "large-v3"
     demucs_model: str = "htdemucs"
     wav2vec_model: str = "facebook/wav2vec2-base-960h"
-    ocr_lang: str = "en"
-    vlm_model: str = "Qwen/Qwen2-VL-4B-Instruct"
-    tts_model: str = "VieNeu-TTS-v3-Turbo"
+    ocr_lang: str = "ch_sim"
+    vlm_model: str = "Qwen/Qwen2.5-VL-3B-Instruct"
+    tts_model: str = "pnnbao-ump/VieNeu-TTS-v3-Turbo"
 
     # Localization / synthesis constraints
     max_chars_per_line: int = 220
@@ -138,15 +138,15 @@ class Settings:
             release_tag_prefix=str(_env("RELEASE_TAG_PREFIX", "job-")),
             job_id=os.environ.get("JOB_ID"),
             source_video_asset=str(os.environ.get("SOURCE_VIDEO_ASSET", "source.mp4")),
-            work_dir=Path(os.environ.get("WORK_DIR", "/tmp/dubflow")),
+            work_dir=Path(os.environ.get("WORK_DIR", "/tmp/pipeline")),
             telegram_bot_token=os.environ.get("TELEGRAM_BOT_TOKEN"),
             telegram_chat_id=os.environ.get("TELEGRAM_CHAT_ID"),
             whisper_model=str(_env("WHISPER_MODEL", "large-v3")),
             demucs_model=str(_env("DEMUCS_MODEL", "htdemucs")),
             wav2vec_model=str(_env("WAV2VEC_MODEL", "facebook/wav2vec2-base-960h")),
-            ocr_lang=str(_env("OCR_LANG", "en")),
-            vlm_model=str(_env("VLM_MODEL", "Qwen/Qwen2-VL-4B-Instruct")),
-            tts_model=str(_env("TTS_MODEL", "VieNeu-TTS-v3-Turbo")),
+            ocr_lang=str(_env("OCR_LANG", "ch_sim")),
+            vlm_model=str(_env("VLM_MODEL", "Qwen/Qwen2.5-VL-3B-Instruct")),
+            tts_model=str(_env("TTS_MODEL", "pnnbao-ump/VieNeu-TTS-v3-Turbo")),
             max_chars_per_line=_env_int("MAX_CHARS_PER_LINE", 220),
             chars_per_second=_env_float("CHARS_PER_SECOND", 11.0),
             atempo_min=_env_float("ATEMPO_MIN", 0.85),

@@ -1,6 +1,6 @@
 {
   "id": "${KAGGLE_USER}/perception",
-  "title": "AVDub Phase1 - Multimodal Perception & Audio Separation",
+  "title": "perception",
   "language": "python",
   "kernel_type": "notebook",
   "is_private": "true",

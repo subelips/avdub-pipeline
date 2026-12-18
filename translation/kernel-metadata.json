@@ -1,6 +1,6 @@
 {
   "id": "${KAGGLE_USER}/translation",
-  "title": "AVDub Phase2 - Diarization & Vietnamese Localization",
+  "title": "translation",
   "language": "python",
   "kernel_type": "notebook",
   "is_private": "true",

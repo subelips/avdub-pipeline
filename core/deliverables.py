@@ -1,0 +1,45 @@
+"""Human-reviewable subtitles and honest end-to-end quality summaries."""
+from __future__ import annotations
+
+
+def timecode(seconds: float) -> str:
+    ms = int(round(max(0, seconds) * 1000))
+    hours, rem = divmod(ms, 3600000)
+    minutes, rem = divmod(rem, 60000)
+    secs, millis = divmod(rem, 1000)
+    return f"{hours:02d}:{minutes:02d}:{secs:02d},{millis:03d}"
+
+
+def write_subtitles(lines: list[dict], work) -> list:
+    paths = []
+    for filename, key in [("subtitles_vi.srt", "text_vi"), ("subtitles_source.srt", "source_corrected")]:
+        blocks = []
+        for i, line in enumerate(lines, 1):
+            speaker = line.get("character_name") or line.get("speaker_id") or "UNKNOWN"
+            blocks.append(f"{i}\n{timecode(line['start'])} --> {timecode(line['end'])}\n{speaker}: {line.get(key, '')}\n")
+        p = work / filename
+        p.write_text("\n".join(blocks), encoding="utf-8")
+        paths.append(p)
+    return paths
+
+
+def synthesis_quality(script: dict, clips: list[dict], settings) -> dict:
+    details = []
+    for clip in clips:
+        target = max(0.2, clip["target_duration"])
+        required = clip["generated_duration"] / target
+        applied = max(settings.atempo_min, min(settings.atempo_max, required))
+        adjusted = clip["generated_duration"] / applied
+        details.append({"index": clip["index"], "required_atempo": round(required, 4), "applied_atempo": round(applied, 4),
+                        "trimmed_seconds": round(max(0.0, adjusted - target), 3),
+                        "padded_seconds": round(max(0.0, target - adjusted), 3)})
+    return {"job_id": script["job_id"], "dialogue_count": len(script["lines"]), "tts_clip_count": len(clips),
+            "speaker_count": len(script["speaker_registry"]), "perception": script.get("perception_quality", {}),
+            "identity_preserved": script.get("quality", {}).get("identity_preserved", False),
+            "translation_over_budget_lines": script.get("quality", {}).get("over_budget_lines", 0),
+            "timing_review_lines": sum(d["trimmed_seconds"] > 0.15 for d in details), "timing": details,
+            "tts_backend": "vieneu_v3turbo_onnx_fp32", "quality_status": "requires_human_review",
+            "limitations": ["Speaker count is operator-constrained, not independent verification.",
+                            "Count agreement is not an accuracy metric without timestamped reference dialogue.",
+                            "Unresolved character names and face links remain null rather than guessed.",
+                            "Speech longer than timing bounds may be trimmed; review timing details."]}

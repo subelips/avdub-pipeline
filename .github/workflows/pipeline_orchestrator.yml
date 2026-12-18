@@ -1,4 +1,4 @@
-name: AVDub Pipeline Orchestrator
+name: perception · translation · synthesis
 
 # One workflow handles all three phases. A phase kernel reports completion back
 # with repository_dispatch; the route job maps that event to the NEXT phase and
@@ -28,7 +28,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: dubflow-${{ github.event.client_payload.job_id || inputs.job_id }}
+  group: pipeline-${{ github.event.client_payload.job_id || inputs.job_id }}
   cancel-in-progress: false
 
 jobs:
@@ -174,7 +174,7 @@ jobs:
           python .github/scripts/build_kernel.py \
             --phase "$PHASE" \
             --job-id "$JOB_ID" \
-            --output-dir "$RUNNER_TEMP/dubflow-kernel"
+            --output-dir "$RUNNER_TEMP/pipeline-kernel"
 
       - name: Push kernel to Kaggle (2x T4)
         env:
@@ -188,11 +188,11 @@ jobs:
             2) SLUG=translation ;;
             3) SLUG=synthesis ;;
           esac
-          kaggle kernels push -p "$RUNNER_TEMP/dubflow-kernel"
+          kaggle kernels push -p "$RUNNER_TEMP/pipeline-kernel"
           echo "Submitted ${KAGGLE_USER}/${SLUG}. Completion is reported via repository_dispatch."
 
       - name: Monitor kernel run (best effort)
-        continue-on-error: true
+        continue-on-error: false
         env:
           PHASE: ${{ needs.route.outputs.phase }}
           KAGGLE_USER: ${{ steps.creds.outputs.kaggle_user }}
@@ -230,7 +230,7 @@ jobs:
           PHASE: ${{ needs.route.outputs.phase }}
         run: |
           if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_CHAT_ID:-}" ]; then exit 0; fi
-          TEXT="🚨 AVDub orchestrator failed - job ${JOB_ID} at phase ${PHASE}. Check Actions logs."
+          TEXT="🚨 Pipeline orchestrator failed - job ${JOB_ID} at phase ${PHASE}. Check Actions logs."
           PAYLOAD="$(jq -nc --arg chat "$TELEGRAM_CHAT_ID" --arg text "$TEXT" '{chat_id:$chat,text:$text}')"
           curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             -H 'Content-Type: application/json' -d "$PAYLOAD" > /dev/null || true
@@ -251,9 +251,9 @@ jobs:
         run: |
           if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_CHAT_ID:-}" ]; then exit 0; fi
           if [ "$EVENT_TYPE" = "pipeline_failed" ]; then
-            TEXT="🚨 AVDub pipeline_failed: ${EVENT_PAYLOAD:0:600}"
+            TEXT="🚨 Pipeline pipeline_failed: ${EVENT_PAYLOAD:0:600}"
           else
-            TEXT="✅ AVDub synthesis_done: ${EVENT_PAYLOAD:0:600}"
+            TEXT="✅ Pipeline synthesis_done: ${EVENT_PAYLOAD:0:600}"
           fi
           PAYLOAD="$(jq -nc --arg chat "$TELEGRAM_CHAT_ID" --arg text "$TEXT" '{chat_id:$chat,text:$text}')"
           curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \

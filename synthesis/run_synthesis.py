@@ -40,66 +40,26 @@ from core.utils import empty_cache, logger, run_on_gpus, utcnow_iso
 
 PHASE = 3
 FFMPEG_THREADS = int(os.environ.get("FFMPEG_THREADS", "8"))
-TTS_SAMPLE_RATE = int(os.environ.get("TTS_SAMPLE_RATE", "24000"))
+TTS_SAMPLE_RATE = int(os.environ.get("TTS_SAMPLE_RATE", "48000"))
 
 
 # =========================================================================== #
 # TTS engine adapter - tolerates several VieNeu-TTS packaging variants
 # =========================================================================== #
 def _import_tts_class():
-    candidates = (
-        ("vienu", "VieNeuTTS"),
-        ("vienu_tts", "VieNeuTTS"),
-        ("vienu_tts_v3", "VieNeuTTS"),
-        ("vienu_tts", "VieNeuTTSv3"),
-    )
-    errors = []
-    for mod_name, cls_name in candidates:
-        try:
-            module = importlib.import_module(mod_name)
-            return getattr(module, cls_name)
-        except (ImportError, AttributeError) as exc:
-            errors.append(f"{mod_name}.{cls_name}: {exc}")
-    raise RuntimeError(
-        "VieNeu-TTS v3 Turbo package not importable. Install the vendor wheel in the "
-        "kernel (see README). Tried:\n" + "\n".join(errors)
-    )
+    from vieneu import Vieneu
+    return Vieneu
 
 
 def _instantiate_tts(cls, model_name: str, device: str):
-    attempts = (
-        lambda: cls.from_pretrained(model_name, device=device),
-        lambda: cls(model_name=model_name, device=device),
-        lambda: cls(model=model_name, device=device),
-        lambda: cls(model_name, device=device),
-        lambda: cls(device=device),
-    )
-    first_error = None
-    for make in attempts:
-        try:
-            return make()
-        except TypeError as exc:
-            first_error = exc
-    raise RuntimeError(f"Cannot initialise VieNeu-TTS with model {model_name}: {first_error}")
+    # T4 has no BF16 support; ONNX fp32 is a supported and reliable backend.
+    # GPU engine may be opted into after hardware compatibility testing.
+    return cls(mode="v3turbo", backend="onnx", backbone_repo=model_name)
 
 
 def _add_voice(engine, speaker_id: str, ref_wav: str) -> None:
-    for name in ("add_voice", "add_speaker", "register_speaker"):
-        method = getattr(engine, name, None)
-        if method is None:
-            continue
-        for call in (
-            lambda: method(speaker_id, ref_wav),
-            lambda: method(speaker_id=speaker_id, ref_wav_path=ref_wav),
-            lambda: method(speaker_id=speaker_id, ref_wav=ref_wav),
-        ):
-            try:
-                call()
-                logger.info("[TTS] cached voice %s from %s via %s()", speaker_id, Path(ref_wav).name, name)
-                return
-            except TypeError:
-                continue
-    raise RuntimeError("VieNeu-TTS engine exposes no add_voice(speaker_id, ref_wav) compatible API")
+    engine.add_voice(speaker_id, ref_wav, denoise=False)
+    logger.info("Cached voice %s from %s", speaker_id, Path(ref_wav).name)
 
 
 def _normalise_audio(obj: Any) -> Any:
@@ -128,22 +88,16 @@ def worker_tts(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any]]:
         if ref:
             _add_voice(engine, speaker_id, ref)
 
-    payloads = [{"text": t["text_vi"], "speaker_id": t["speaker_id"]} for t in chunk]
-    audios: List[Any]
-    infer_batch = getattr(engine, "infer_batch", None)
-    if infer_batch:
-        try:
-            audios = infer_batch(payloads)
-        except TypeError:
-            audios = infer_batch(
-                [p["text"] for p in payloads],
-                speaker_ids=[p["speaker_id"] for p in payloads],
-            )
-    else:
-        infer = getattr(engine, "infer", None)
-        if infer is None:
-            raise RuntimeError("VieNeu-TTS exposes neither infer_batch() nor infer()")
-        audios = [infer(p["text"], speaker_id=p["speaker_id"]) for p in payloads]
+    # Current SDK takes text strings plus voice=, NOT dicts or speaker_id=.
+    audios = [None] * len(chunk)
+    for speaker_id in speakers:
+        positions = [i for i, t in enumerate(chunk) if t["speaker_id"] == speaker_id]
+        generated = engine.infer_batch([chunk[i]["text_vi"] for i in positions], voice=speaker_id)
+        if len(generated) != len(positions):
+            raise RuntimeError("TTS batch size mismatch")
+        for i, audio in zip(positions, generated):
+            audios[i] = audio
+    payloads = chunk
 
     if isinstance(audios, dict):  # keyed by index/speaker
         audios = [audios.get(str(i), audios.get(i)) for i in range(len(payloads))]
@@ -200,7 +154,7 @@ def build_filter_script(
     for i, clip in enumerate(clips):
         target = max(0.2, float(clip["target_duration"]))
         generated = max(0.05, float(clip["generated_duration"]))
-        ratio = target / generated
+        ratio = generated / target
         ratio = max(atempo_min, min(atempo_max, ratio))
         start_ms = int(round(float(clip["start"]) * 1000))
         lines.append(
@@ -286,7 +240,7 @@ def run(job_id: str, settings: Settings) -> None:
         job_id, {}, phase=PHASE, status=STATUS_SYNTHESIS_RUNNING,
         message="Synthesis phase voice cloning + mux started",
     )
-    tg.phase_started(PHASE, job_id, "2x VieNeu-TTS v3 Turbo + FFmpeg ducking/mux")
+    tg.phase_started(PHASE, job_id, "VieNeu-TTS v3 Turbo ONNX fp32 workers + FFmpeg ducking/mux")
 
     try:
         job = gh.get_job(job_id)
@@ -315,11 +269,13 @@ def run(job_id: str, settings: Settings) -> None:
             text = (line.get("text_vi") or "").strip()
             if not text:
                 continue
-            ref = resolved.get(line.get("ref_wav", ""), fallback)
+            ref = resolved.get(line.get("ref_wav", ""))
+            if ref is None:
+                raise ValueError(f"Missing voice reference for {line.get('speaker_id')}; refusing another speaker fallback")
             tts_tasks.append(
                 {
                     "index": int(line["index"]),
-                    "text_vi": text[: settings.max_chars_per_line],
+                    "text_vi": text,
                     "speaker_id": line.get("speaker_id") or "SPK_01",
                     "ref_wav": str(ref),
                     "out_wav": str(work / "tts" / f"line_{int(line['index']):04d}.wav"),
@@ -343,8 +299,7 @@ def run(job_id: str, settings: Settings) -> None:
         for task, line in zip(tts_tasks, (l for l in script["lines"] if (l.get("text_vi") or "").strip())):
             res = by_index.get(task["index"])
             if not res or not Path(res["wav"]).is_file():
-                logger.warning("No TTS audio for line %s - skipping", task["index"])
-                continue
+                raise RuntimeError(f"No TTS audio for dialogue {task['index']}")
             generated = res["duration"] or sf.info(res["wav"]).duration
             clips.append(
                 {
@@ -357,6 +312,12 @@ def run(job_id: str, settings: Settings) -> None:
             )
         clips.sort(key=lambda c: c["index"])
 
+        from core.deliverables import write_subtitles, synthesis_quality
+        subtitles = write_subtitles(script["lines"], work)
+        validation = synthesis_quality(script, clips, settings)
+        gh.write_json(settings.state_script_path(job_id, "validation.json"), validation, f"synthesis validation for {job_id}")
+        for subtitle in subtitles:
+            gh.upload_asset(tag, subtitle, name=subtitle.name)
         final_name = f"final_dubbed_{job_id}.mp4"
         final_path = mux_video(clips, bgm_path, video_path, work / final_name, settings)
 
@@ -369,6 +330,8 @@ def run(job_id: str, settings: Settings) -> None:
                 "artifacts": {"final_video": final_name, "final_video_url": download_url},
                 "final_size_mb": round(size_mb, 2),
                 "completed_at": utcnow_iso(),
+                "validation": validation,
+                "scripts": {"validation": settings.state_script_path(job_id, "validation.json")},
             },
             phase=PHASE,
             status=STATUS_COMPLETED,
