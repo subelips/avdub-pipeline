@@ -1,0 +1,418 @@
+{
+  "job_id": "e2e-character-lock",
+  "dialogue_count": 54,
+  "tts_clip_count": 54,
+  "speaker_count": 3,
+  "perception": {
+    "dialogue_count": 54,
+    "expected_dialogue_count": 55,
+    "dialogue_count_delta": -1,
+    "speaker_count": 3,
+    "expected_speaker_count": 3,
+    "speaker_count_mode": "operator_constrained",
+    "speaker_count_is_independent_validation": false,
+    "unresolved_speaker_lines": 0,
+    "unresolved_face_lines": 54,
+    "unnamed_lines": 54,
+    "review_required": true,
+    "accuracy_status": "not_measured_without_timestamped_ground_truth",
+    "warnings": [
+      "Matching counts alone does not establish correct dialogue, speaker, or face attribution.",
+      "Face IDs are episode-local. Names are retained only with explicit OCR evidence."
+    ],
+    "visual_enrichment_status": "complete",
+    "ocr_label_count": 72,
+    "face_count": 15
+  },
+  "identity_preserved": true,
+  "translation_over_budget_lines": 32,
+  "timing_review_lines": 32,
+  "timing": [
+    {
+      "index": 0,
+      "required_atempo": 0.5714,
+      "applied_atempo": 0.85,
+      "trimmed_seconds": 0.0,
+      "padded_seconds": 0.551
+    },
+    {
+      "index": 1,
+      "required_atempo": 0.6772,
+      "applied_atempo": 0.85,
+      "trimmed_seconds": 0.0,
+      "padded_seconds": 0.768
+    },
+    {
+      "index": 2,
+      "required_atempo": 1.1707,
+      "applied_atempo": 1.1707,
+      "trimmed_seconds": 0.0,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 3,
+      "required_atempo": 0.08,
+      "applied_atempo": 0.85,
+      "trimmed_seconds": 0.0,
+      "padded_seconds": 12.682
+    },
+    {
+      "index": 4,
+      "required_atempo": 1.3846,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 0.056,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 5,
+      "required_atempo": 0.8842,
+      "applied_atempo": 0.8842,
+      "trimmed_seconds": 0.0,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 6,
+      "required_atempo": 0.8101,
+      "applied_atempo": 0.85,
+      "trimmed_seconds": 0.0,
+      "padded_seconds": 0.148
+    },
+    {
+      "index": 7,
+      "required_atempo": 0.9412,
+      "applied_atempo": 0.9412,
+      "trimmed_seconds": 0.0,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 8,
+      "required_atempo": 0.9892,
+      "applied_atempo": 0.9892,
+      "trimmed_seconds": 0.0,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 9,
+      "required_atempo": 1.1905,
+      "applied_atempo": 1.1905,
+      "trimmed_seconds": 0.0,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 10,
+      "required_atempo": 1.4,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 0.24,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 11,
+      "required_atempo": 2.495,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 2.012,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 12,
+      "required_atempo": 3.5652,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 1.704,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 13,
+      "required_atempo": 1.0667,
+      "applied_atempo": 1.0667,
+      "trimmed_seconds": 0.0,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 14,
+      "required_atempo": 3.5385,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 1.904,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 15,
+      "required_atempo": 2.9524,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 1.144,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 16,
+      "required_atempo": 2.5306,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 1.004,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 17,
+      "required_atempo": 1.6216,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 0.22,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 18,
+      "required_atempo": 1.625,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 0.192,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 19,
+      "required_atempo": 0.6923,
+      "applied_atempo": 0.85,
+      "trimmed_seconds": 0.0,
+      "padded_seconds": 0.193
+    },
+    {
+      "index": 20,
+      "required_atempo": 2.1429,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 1.6,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 21,
+      "required_atempo": 1.2035,
+      "applied_atempo": 1.2035,
+      "trimmed_seconds": 0.0,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 22,
+      "required_atempo": 2.9333,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 1.212,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 23,
+      "required_atempo": 0.9032,
+      "applied_atempo": 0.9032,
+      "trimmed_seconds": 0.0,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 24,
+      "required_atempo": 5.0909,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 0.676,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 25,
+      "required_atempo": 1.5714,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 0.288,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 26,
+      "required_atempo": 1.8182,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 0.4,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 27,
+      "required_atempo": 2.0759,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 1.044,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 28,
+      "required_atempo": 1.2857,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 0.032,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 29,
+      "required_atempo": 2.806,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 1.668,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 30,
+      "required_atempo": 1.5082,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 0.252,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 31,
+      "required_atempo": 1.6949,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 0.42,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 32,
+      "required_atempo": 1.0357,
+      "applied_atempo": 1.0357,
+      "trimmed_seconds": 0.0,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 33,
+      "required_atempo": 3.4909,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 1.972,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 34,
+      "required_atempo": 0.9756,
+      "applied_atempo": 0.9756,
+      "trimmed_seconds": 0.0,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 35,
+      "required_atempo": 1.7255,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 0.776,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 36,
+      "required_atempo": 2.7636,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 1.332,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 37,
+      "required_atempo": 1.8361,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 0.572,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 38,
+      "required_atempo": 2.4444,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 0.344,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 39,
+      "required_atempo": 1.1628,
+      "applied_atempo": 1.1628,
+      "trimmed_seconds": 0.0,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 40,
+      "required_atempo": 1.6296,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 0.328,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 41,
+      "required_atempo": 0.92,
+      "applied_atempo": 0.92,
+      "trimmed_seconds": 0.0,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 42,
+      "required_atempo": 1.8969,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 1.004,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 43,
+      "required_atempo": 2.2785,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 1.3,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 44,
+      "required_atempo": 1.3846,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 0.168,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 45,
+      "required_atempo": 1.619,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 0.248,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 46,
+      "required_atempo": 2.2222,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 0.28,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 47,
+      "required_atempo": 1.8286,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 0.324,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 48,
+      "required_atempo": 2.7451,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 1.22,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 49,
+      "required_atempo": 3.1111,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 0.536,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 50,
+      "required_atempo": 1.3043,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 0.04,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 51,
+      "required_atempo": 2.2,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 0.304,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 52,
+      "required_atempo": 1.3529,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 0.112,
+      "padded_seconds": 0.0
+    },
+    {
+      "index": 53,
+      "required_atempo": 1.3333,
+      "applied_atempo": 1.25,
+      "trimmed_seconds": 0.06,
+      "padded_seconds": 0.0
+    }
+  ],
+  "tts_backend": "vieneu_v3turbo_onnx_fp32",
+  "quality_status": "requires_human_review",
+  "limitations": [
+    "Speaker count is operator-constrained, not independent verification.",
+    "Count agreement is not an accuracy metric without timestamped reference dialogue.",
+    "Unresolved character names and face links remain null rather than guessed.",
+    "Speech longer than timing bounds may be trimmed; review timing details."
+  ]
+}
