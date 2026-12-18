@@ -1,7 +1,7 @@
 {
   "_comment": "LIVE state file on branch pipeline-state. Edited by core/github_sync.py via GitHub Contents API.",
   "version": 1,
-  "updated_at": "2026-12-18T02:31:29Z",
+  "updated_at": "2026-12-18T02:32:52Z",
   "jobs": {
     "demo_001": {
       "job_id": "demo_001",
@@ -87,8 +87,8 @@
         "source": "source.mp4"
       },
       "error": null,
-      "status": "QUEUED",
-      "updated_at": "2026-12-18T02:31:29Z",
+      "status": "PERCEPTION_RUNNING",
+      "updated_at": "2026-12-18T02:32:52Z",
       "scripts": {},
       "history": [
         {
@@ -96,6 +96,12 @@
           "status": "QUEUED",
           "at": "2026-12-18T02:31:29Z",
           "message": "Separate end-to-end run: 55-line benchmark, 3-speaker constraint, face/name/OCR evidence"
+        },
+        {
+          "phase": 1,
+          "status": "PERCEPTION_RUNNING",
+          "at": "2026-12-18T02:32:52Z",
+          "message": "Perception phase started on 2x T4"
         }
       ]
     }
