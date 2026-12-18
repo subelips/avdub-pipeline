@@ -149,6 +149,23 @@ def worker_audio(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any]
     work = Path(cfg["work_dir"])
     audio_path = Path(cfg["audio_path"])
 
+    if cfg.get("perception_checkpoint"):
+        from core.audio_identity import diarize
+        cached = json.loads(Path(cfg["perception_checkpoint"]).read_text())
+        vocals_path, no_vocals_path = work / "vocals.wav", work / "no_vocals.wav"
+        audio, sr = sf.read(str(vocals_path), dtype="float32", always_2d=True)
+        audio = audio.mean(axis=1)
+        if sr != 16000:
+            import librosa
+            audio = librosa.resample(audio, orig_sr=sr, target_sr=16000)
+            sr = 16000
+        result = diarize(audio, sr, cached["asr_segments"], cfg["speaker_model"], work, cfg.get("expected_speakers"))
+        return [{"index": chunk[0]["index"], "payload": {"language": cached["language_detected"],
+            "duration_sec": cached["duration_sec"], "segments": cached["asr_segments"],
+            "speaker_clusters": result["clusters"], "speaker_turns": result["turns"],
+            "diarization": {k: v for k, v in result.items() if k not in ("turns", "clusters")},
+            "stems": {"vocals": str(vocals_path), "no_vocals": str(no_vocals_path)}}}]
+
     # ---------- 1. Whisper-large-v3, FP16 -------------------------------- #
     # faster-whisper's internal PyAV decoder is version-sensitive: recent
     # releases call av.open(..., metadata_errors="ignore") which some PyAV
@@ -275,6 +292,14 @@ def worker_audio(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any]
 def worker_visual(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any]]:
     from core.vision_identity import collect_visual, enrich_labels
     work = Path(cfg["work_dir"])
+    if cfg.get("perception_checkpoint"):
+        from core.face_reconcile import reconcile
+        cached = json.loads(Path(cfg["perception_checkpoint"]).read_text())
+        visual = {k: cached[k] for k in ("face_registry", "face_timeline", "ocr_timeline", "visual_timeline")}
+        visual["video_duration_sec"] = cached["duration_sec"]
+        visual["visual_enrichment_status"] = cached["quality"]["visual_enrichment_status"]
+        visual = reconcile(visual, work, cfg["assets_base"])
+        return [{"index": chunk[0]["index"], "payload": visual}]
     visual = collect_visual(str(cfg["video_path"]), work, cfg.get("ocr_interval_sec", 0.25))
     try:
         visual["visual_timeline"] = enrich_labels(str(cfg["video_path"]), visual, cfg["vlm_model"], cfg.get("max_visual_frames", 40))
@@ -307,7 +332,18 @@ def run(job_id: str, settings: Settings) -> None:
         job = gh.get_job(job_id)
         asset_name = job.get("source_video_asset") or settings.source_video_asset
         video_path = gh.download_asset(tag, asset_name, work / "source.mp4")
-        audio_path = _extract_audio(video_path, work / "original.wav")
+        checkpoint_path = None
+        if job.get("reuse_perception_checkpoint"):
+            checkpoint = gh.read_json(settings.state_script_path(job_id, "perception_checkpoint.json"))
+            if not checkpoint:
+                raise ValueError("Requested perception checkpoint is missing")
+            checkpoint_path = work / "perception_checkpoint.json"
+            checkpoint_path.write_text(json.dumps(checkpoint, ensure_ascii=False))
+            for name in ("vocals.wav", "no_vocals.wav"):
+                gh.download_asset(tag, name, work / name)
+            audio_path = work / "vocals.wav"
+        else:
+            audio_path = _extract_audio(video_path, work / "original.wav")
 
         cfg: Dict[str, Any] = {
             "work_dir": str(work),
@@ -315,7 +351,9 @@ def run(job_id: str, settings: Settings) -> None:
             "audio_path": str(audio_path),
             "whisper_model": settings.whisper_model,
             "demucs_model": settings.demucs_model,
-            "speaker_model": os.environ.get("SPEAKER_MODEL", "microsoft/wavlm-base-plus-sv"),
+            "speaker_model": job.get("speaker_model") or os.environ.get("SPEAKER_MODEL", "microsoft/wavlm-base-plus-sv"),
+            "perception_checkpoint": str(checkpoint_path) if checkpoint_path else None,
+            "assets_base": f"https://github.com/{settings.repo_slug}/releases/download/{tag}",
             "expected_speakers": job.get("expected_speakers"),
             "ocr_lang": settings.ocr_lang,
             "vlm_model": settings.vlm_model,
@@ -380,6 +418,8 @@ def run(job_id: str, settings: Settings) -> None:
         # ---- upload artifacts to the job release ---- #
         upload_names = ["no_vocals.wav", "vocals.wav"] + perception_doc["artifacts"]["reference_wavs"] + [f["thumbnail"] for f in visual_res["face_registry"]]
         for name in upload_names:
+            if checkpoint_path and (name in ("vocals.wav", "no_vocals.wav") or name.endswith(".jpg")) and gh.find_asset(tag, name):
+                continue
             gh.upload_asset(tag, work / name, name=name)
 
         # ---- commit state and hand over to Translation phase ---- #

@@ -6,13 +6,21 @@ def diarize(audio, sr: int, segments: list[dict], model_id: str, work, expected_
     import numpy as np
     import soundfile as sf
     import torch
-    from transformers import Wav2Vec2FeatureExtractor, WavLMForXVector
     from sklearn.cluster import AgglomerativeClustering
     from sklearn.metrics import silhouette_score
     from .utils import empty_cache, logger
 
-    extractor = Wav2Vec2FeatureExtractor.from_pretrained(model_id)
-    model = WavLMForXVector.from_pretrained(model_id).to("cuda:0").eval()
+    if model_id.startswith("speechbrain/"):
+        import torchaudio
+        if not hasattr(torchaudio, "list_audio_backends"):
+            torchaudio.list_audio_backends = lambda: ["soundfile"]
+        from speechbrain.inference.speaker import EncoderClassifier
+        model = EncoderClassifier.from_hparams(source=model_id, savedir=str(work / "speaker_model"), run_opts={"device": "cuda:0"})
+        extractor = None
+    else:
+        from transformers import Wav2Vec2FeatureExtractor, WavLMForXVector
+        extractor = Wav2Vec2FeatureExtractor.from_pretrained(model_id)
+        model = WavLMForXVector.from_pretrained(model_id).to("cuda:0").eval()
     windows = []
     duration = len(audio) / sr
     for center in np.arange(0.375, duration, 0.25):
@@ -29,10 +37,17 @@ def diarize(audio, sr: int, segments: list[dict], model_id: str, work, expected_
     embeddings = []
     for start in range(0, len(windows), 8):
         batch = windows[start:start + 8]
-        inputs = extractor([w["clip"] for w in batch], sampling_rate=sr, padding=True, return_attention_mask=True, return_tensors="pt")
-        inputs = {k: v.to("cuda:0") for k, v in inputs.items()}
-        with torch.inference_mode():
-            emb = torch.nn.functional.normalize(model(**inputs).embeddings, dim=-1)
+        if extractor is None:
+            length = max(len(w["clip"]) for w in batch)
+            inputs = torch.as_tensor(np.stack([np.pad(w["clip"], (0, length - len(w["clip"]))) for w in batch]), dtype=torch.float32, device="cuda:0")
+            lens = torch.tensor([len(w["clip"]) / length for w in batch], device="cuda:0")
+            with torch.inference_mode():
+                emb = torch.nn.functional.normalize(model.encode_batch(inputs, wav_lens=lens).squeeze(1), dim=-1)
+        else:
+            inputs = extractor([w["clip"] for w in batch], sampling_rate=sr, padding=True, return_attention_mask=True, return_tensors="pt")
+            inputs = {k: v.to("cuda:0") for k, v in inputs.items()}
+            with torch.inference_mode():
+                emb = torch.nn.functional.normalize(model(**inputs).embeddings, dim=-1)
         embeddings.extend(emb.cpu().numpy())
     del model, extractor
     empty_cache()
@@ -82,7 +97,7 @@ def diarize(audio, sr: int, segments: list[dict], model_id: str, work, expected_
         clusters.append({"id": sid, "ref_wav": name, "ref_start": best["start"],
                          "duration_sec": round(len(clip) / sr, 3), "reference_quality": "short" if len(clip) / sr < 3 else "usable",
                          "embedding_window_count": int((labels == lab).sum())})
-    logger.info("WavLM diarization: %d speakers, %d turns, %d windows", k, len(turns), len(windows))
+    logger.info("Speaker diarization: %d speakers, %d turns, %d windows", k, len(turns), len(windows))
     return {"turns": turns, "clusters": clusters, "model": model_id,
             "clustering_mode": "operator_constrained" if expected_speakers else "automatic",
             "automatic_count_diagnostics": diagnostics}

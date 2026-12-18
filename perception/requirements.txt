@@ -12,3 +12,4 @@ transformers==4.57.6
 accelerate>=0.34
 sentencepiece>=0.2
 qwen-vl-utils>=0.0.8
+speechbrain>=1.0.3,<2
