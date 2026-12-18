@@ -1,7 +1,7 @@
 {
   "_comment": "LIVE state file on branch pipeline-state. Edited by core/github_sync.py via GitHub Contents API.",
   "version": 1,
-  "updated_at": "2026-12-17T23:26:32Z",
+  "updated_at": "2026-12-18T02:31:29Z",
   "jobs": {
     "demo_001": {
       "job_id": "demo_001",
@@ -73,6 +73,31 @@
       "detected_language": "zh",
       "speaker_count": 1,
       "error": "RuntimeError: Multi-GPU worker failure(s):\nGPU 1: worker exited without a result"
+    },
+    "e2e-character-lock": {
+      "job_id": "e2e-character-lock",
+      "created_at": "2026-12-18T02:31:29Z",
+      "source_video_asset": "source.mp4",
+      "target_language": "vi",
+      "release_tag": "job-e2e-character-lock",
+      "expected_dialogue_count": 55,
+      "expected_speakers": 3,
+      "benchmark_source": "operator",
+      "artifacts": {
+        "source": "source.mp4"
+      },
+      "error": null,
+      "status": "QUEUED",
+      "updated_at": "2026-12-18T02:31:29Z",
+      "scripts": {},
+      "history": [
+        {
+          "phase": 0,
+          "status": "QUEUED",
+          "at": "2026-12-18T02:31:29Z",
+          "message": "Separate end-to-end run: 55-line benchmark, 3-speaker constraint, face/name/OCR evidence"
+        }
+      ]
     }
   }
 }
