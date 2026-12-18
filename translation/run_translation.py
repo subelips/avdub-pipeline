@@ -100,6 +100,7 @@ def _load_qwen_causal_lm(model_id: str, quantization_config):
     ``AutoModelForCausalLM`` lazy auto-class resolution for the qwen2 config
     (``Could not find Qwen2ForCausalLM``). Fall back to the concrete class.
     """
+    import importlib
     from transformers import AutoModelForCausalLM, AutoTokenizer
     kw = dict(quantization_config=quantization_config, device_map={"": "cuda:0"},
               attn_implementation="sdpa")
@@ -107,12 +108,17 @@ def _load_qwen_causal_lm(model_id: str, quantization_config):
         return AutoModelForCausalLM.from_pretrained(model_id, **kw)
     except (ValueError, ImportError) as auto_exc:
         logger.warning("AutoModelForCausalLM failed (%s); trying concrete Qwen2 class", str(auto_exc)[:200])
-        try:
-            from transformers import Qwen2ForCausalLM
-            return Qwen2ForCausalLM.from_pretrained(model_id, **kw)
-        except (ValueError, ImportError):
-            from transformers.models.qwen2 import Qwen2ForCausalLM as ConcreteQwen2
-            return ConcreteQwen2.from_pretrained(model_id, **kw)
+    # A hybrid transformers tree builds an incomplete lazy class mapping, so the
+    # auto class above AND the top-level / package-level lazy re-exports are all
+    # missing. Import the concrete modeling module directly: it is a real .py
+    # file on disk and bypasses __getattr__ lazy resolution entirely.
+    try:
+        concrete = importlib.import_module("transformers.models.qwen2.modeling_qwen2")
+        return concrete.Qwen2ForCausalLM.from_pretrained(model_id, **kw)
+    except (ValueError, ImportError, ModuleNotFoundError, AttributeError) as concrete_exc:
+        logger.warning("concrete modeling_qwen2 failed (%s); trying package export", str(concrete_exc)[:200])
+    from transformers.models.qwen2 import Qwen2ForCausalLM as ConcreteQwen2
+    return ConcreteQwen2.from_pretrained(model_id, **kw)
 
 
 def worker_translate(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any]]:
