@@ -1,7 +1,7 @@
 {
   "_comment": "LIVE state file on branch pipeline-state. Edited by core/github_sync.py via GitHub Contents API.",
   "version": 1,
-  "updated_at": "2026-12-18T02:32:52Z",
+  "updated_at": "2026-12-18T02:46:53Z",
   "jobs": {
     "demo_001": {
       "job_id": "demo_001",
@@ -84,12 +84,21 @@
       "expected_speakers": 3,
       "benchmark_source": "operator",
       "artifacts": {
-        "source": "source.mp4"
+        "source": "source.mp4",
+        "no_vocals": "no_vocals.wav",
+        "vocals": "vocals.wav",
+        "reference_wavs": [
+          "ref_SPK_01.wav",
+          "ref_SPK_02.wav",
+          "ref_SPK_03.wav"
+        ]
       },
       "error": null,
-      "status": "PERCEPTION_RUNNING",
-      "updated_at": "2026-12-18T02:32:52Z",
-      "scripts": {},
+      "status": "PERCEPTION_COMPLETED",
+      "updated_at": "2026-12-18T02:46:53Z",
+      "scripts": {
+        "perception_raw": "state/jobs/e2e-character-lock/perception_raw.json"
+      },
       "history": [
         {
           "phase": 0,
@@ -102,8 +111,38 @@
           "status": "PERCEPTION_RUNNING",
           "at": "2026-12-18T02:32:52Z",
           "message": "Perception phase started on 2x T4"
+        },
+        {
+          "phase": 1,
+          "status": "PERCEPTION_COMPLETED",
+          "at": "2026-12-18T02:46:53Z",
+          "message": "Perception phase complete: 55 segments, 3 speaker clusters"
         }
-      ]
+      ],
+      "detected_language": "zh",
+      "speaker_count": 3,
+      "dialogue_count": 55,
+      "perception_quality": {
+        "dialogue_count": 55,
+        "expected_dialogue_count": 55,
+        "dialogue_count_delta": 0,
+        "speaker_count": 3,
+        "expected_speaker_count": 3,
+        "speaker_count_mode": "operator_constrained",
+        "speaker_count_is_independent_validation": false,
+        "unresolved_speaker_lines": 0,
+        "unresolved_face_lines": 55,
+        "unnamed_lines": 55,
+        "review_required": false,
+        "accuracy_status": "not_measured_without_timestamped_ground_truth",
+        "warnings": [
+          "Matching counts alone does not establish correct dialogue, speaker, or face attribution.",
+          "Face IDs are episode-local. Names are retained only with explicit OCR evidence."
+        ],
+        "visual_enrichment_status": "complete",
+        "ocr_label_count": 72,
+        "face_count": 22
+      }
     }
   }
 }
