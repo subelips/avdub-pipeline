@@ -1,0 +1,4203 @@
+{
+  "job_id": "e2e-character-lock",
+  "created_at": "2026-12-18T03:11:39Z",
+  "target_language": "vi",
+  "speaker_registry": [
+    {
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "display_name": "SPK_01",
+      "name_status": "unknown",
+      "name_evidence": [],
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "identity_evidence": {},
+      "face_thumbnail": null,
+      "description": "",
+      "aliases": [
+        "SPK_01"
+      ],
+      "ref_wavs": [
+        "ref_SPK_01.wav"
+      ],
+      "profile": {
+        "description": "",
+        "gender": "unknown",
+        "age_range": "unknown",
+        "emotion_bias": "neutral"
+      },
+      "segment_count": 47
+    },
+    {
+      "speaker_id": "SPK_02",
+      "face_id": null,
+      "character_name": null,
+      "display_name": "SPK_02",
+      "name_status": "unknown",
+      "name_evidence": [],
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "identity_evidence": {},
+      "face_thumbnail": null,
+      "description": "",
+      "aliases": [
+        "SPK_02"
+      ],
+      "ref_wavs": [
+        "ref_SPK_02.wav"
+      ],
+      "profile": {
+        "description": "",
+        "gender": "unknown",
+        "age_range": "unknown",
+        "emotion_bias": "neutral"
+      },
+      "segment_count": 6
+    },
+    {
+      "speaker_id": "SPK_03",
+      "face_id": null,
+      "character_name": null,
+      "display_name": "SPK_03",
+      "name_status": "unknown",
+      "name_evidence": [],
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "identity_evidence": {},
+      "face_thumbnail": null,
+      "description": "",
+      "aliases": [
+        "SPK_03"
+      ],
+      "ref_wavs": [
+        "ref_SPK_03.wav"
+      ],
+      "profile": {
+        "description": "",
+        "gender": "unknown",
+        "age_range": "unknown",
+        "emotion_bias": "neutral"
+      },
+      "segment_count": 1
+    }
+  ],
+  "face_registry": [
+    {
+      "face_id": "FACE_001",
+      "samples": 235,
+      "thumbnail": "FACE_001.jpg",
+      "first_seen": 0.0,
+      "last_seen": 119.0,
+      "track_aliases": [
+        "FACE_001",
+        "FACE_006",
+        "FACE_016"
+      ],
+      "reconciliation_status": "embedding_heuristic"
+    },
+    {
+      "face_id": "FACE_002",
+      "samples": 130,
+      "thumbnail": "FACE_002.jpg",
+      "first_seen": 1.0,
+      "last_seen": 122.5,
+      "track_aliases": [
+        "FACE_002"
+      ],
+      "reconciliation_status": "embedding_heuristic"
+    },
+    {
+      "face_id": "FACE_003",
+      "samples": 2,
+      "thumbnail": "FACE_003.jpg",
+      "first_seen": 20.0,
+      "last_seen": 20.0,
+      "track_aliases": [
+        "FACE_003"
+      ],
+      "reconciliation_status": "embedding_heuristic"
+    },
+    {
+      "face_id": "FACE_004",
+      "samples": 7,
+      "thumbnail": "FACE_004.jpg",
+      "first_seen": 26.5,
+      "last_seen": 54.25,
+      "track_aliases": [
+        "FACE_004",
+        "FACE_014"
+      ],
+      "reconciliation_status": "embedding_heuristic"
+    },
+    {
+      "face_id": "FACE_005",
+      "samples": 2,
+      "thumbnail": "FACE_005.jpg",
+      "first_seen": 26.5,
+      "last_seen": 26.5,
+      "track_aliases": [
+        "FACE_005"
+      ],
+      "reconciliation_status": "embedding_heuristic"
+    },
+    {
+      "face_id": "FACE_007",
+      "samples": 13,
+      "thumbnail": "FACE_007.jpg",
+      "first_seen": 51.0,
+      "last_seen": 54.75,
+      "track_aliases": [
+        "FACE_007",
+        "FACE_011"
+      ],
+      "reconciliation_status": "embedding_heuristic"
+    },
+    {
+      "face_id": "FACE_008",
+      "samples": 11,
+      "thumbnail": "FACE_008.jpg",
+      "first_seen": 51.0,
+      "last_seen": 54.25,
+      "track_aliases": [
+        "FACE_008",
+        "FACE_013"
+      ],
+      "reconciliation_status": "embedding_heuristic"
+    },
+    {
+      "face_id": "FACE_009",
+      "samples": 12,
+      "thumbnail": "FACE_009.jpg",
+      "first_seen": 51.0,
+      "last_seen": 54.75,
+      "track_aliases": [
+        "FACE_009"
+      ],
+      "reconciliation_status": "embedding_heuristic"
+    },
+    {
+      "face_id": "FACE_021",
+      "samples": 25,
+      "thumbnail": "FACE_021.jpg",
+      "first_seen": 51.0,
+      "last_seen": 122.5,
+      "track_aliases": [
+        "FACE_010",
+        "FACE_021"
+      ],
+      "reconciliation_status": "embedding_heuristic"
+    },
+    {
+      "face_id": "FACE_012",
+      "samples": 2,
+      "thumbnail": "FACE_012.jpg",
+      "first_seen": 54.0,
+      "last_seen": 54.0,
+      "track_aliases": [
+        "FACE_012"
+      ],
+      "reconciliation_status": "embedding_heuristic"
+    },
+    {
+      "face_id": "FACE_015",
+      "samples": 6,
+      "thumbnail": "FACE_015.jpg",
+      "first_seen": 59.75,
+      "last_seen": 107.0,
+      "track_aliases": [
+        "FACE_015",
+        "FACE_019"
+      ],
+      "reconciliation_status": "embedding_heuristic"
+    },
+    {
+      "face_id": "FACE_017",
+      "samples": 70,
+      "thumbnail": "FACE_017.jpg",
+      "first_seen": 62.25,
+      "last_seen": 105.0,
+      "track_aliases": [
+        "FACE_017"
+      ],
+      "reconciliation_status": "embedding_heuristic"
+    },
+    {
+      "face_id": "FACE_018",
+      "samples": 10,
+      "thumbnail": "FACE_018.jpg",
+      "first_seen": 80.75,
+      "last_seen": 82.75,
+      "track_aliases": [
+        "FACE_018"
+      ],
+      "reconciliation_status": "embedding_heuristic"
+    },
+    {
+      "face_id": "FACE_020",
+      "samples": 15,
+      "thumbnail": "FACE_020.jpg",
+      "first_seen": 108.75,
+      "last_seen": 115.5,
+      "track_aliases": [
+        "FACE_020"
+      ],
+      "reconciliation_status": "embedding_heuristic"
+    },
+    {
+      "face_id": "FACE_022",
+      "samples": 2,
+      "thumbnail": "FACE_022.jpg",
+      "first_seen": 115.75,
+      "last_seen": 115.75,
+      "track_aliases": [
+        "FACE_022"
+      ],
+      "reconciliation_status": "embedding_heuristic"
+    }
+  ],
+  "ocr_timeline": [
+    {
+      "label_id": "OCR_0001",
+      "start": 0.0,
+      "end": 0.5,
+      "text": "网微剧备字",
+      "confidence": 0.761,
+      "bbox": [
+        0.5074,
+        0.9646,
+        0.6593,
+        0.9896
+      ],
+      "category": "watermark",
+      "category_status": "registration_or_platform_overlay",
+      "samples": 2
+    },
+    {
+      "label_id": "OCR_0002",
+      "start": 0.0,
+      "end": 0.25,
+      "text": "2026 )第412924号",
+      "confidence": 0.431,
+      "bbox": [
+        0.6741,
+        0.9646,
+        0.937,
+        0.9896
+      ],
+      "category": "watermark",
+      "category_status": "registration_or_platform_overlay",
+      "samples": 1
+    },
+    {
+      "label_id": "OCR_0003",
+      "start": 0.0,
+      "end": 0.5,
+      "text": "百度",
+      "confidence": 0.973,
+      "bbox": [
+        0.4278,
+        0.9677,
+        0.4907,
+        0.9885
+      ],
+      "category": "watermark",
+      "category_status": "registration_or_platform_overlay",
+      "samples": 2
+    },
+    {
+      "label_id": "OCR_0004",
+      "start": 0.25,
+      "end": 0.5,
+      "text": "2026",
+      "confidence": 0.999,
+      "bbox": [
+        0.6759,
+        0.9677,
+        0.7537,
+        0.9865
+      ],
+      "category": "watermark",
+      "category_status": "registration_or_platform_overlay",
+      "samples": 1
+    },
+    {
+      "label_id": "OCR_0005",
+      "start": 0.25,
+      "end": 0.5,
+      "text": "箪412924号",
+      "confidence": 0.714,
+      "bbox": [
+        0.7722,
+        0.9677,
+        0.9352,
+        0.9885
+      ],
+      "category": "watermark",
+      "category_status": "registration_or_platform_overlay",
+      "samples": 1
+    },
+    {
+      "label_id": "OCR_0006",
+      "start": 1.0,
+      "end": 4.25,
+      "text": "2026",
+      "confidence": 1.0,
+      "bbox": [
+        0.6759,
+        0.9677,
+        0.7537,
+        0.9865
+      ],
+      "category": "watermark",
+      "category_status": "registration_or_platform_overlay",
+      "samples": 13
+    },
+    {
+      "label_id": "OCR_0007",
+      "start": 1.75,
+      "end": 2.25,
+      "text": "老婆",
+      "confidence": 0.964,
+      "bbox": [
+        0.4278,
+        0.6406,
+        0.5759,
+        0.6865
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 2
+    },
+    {
+      "label_id": "OCR_0008",
+      "start": 1.75,
+      "end": 4.25,
+      "text": "网微剧备字",
+      "confidence": 0.865,
+      "bbox": [
+        0.5074,
+        0.9646,
+        0.6593,
+        0.9896
+      ],
+      "category": "watermark",
+      "category_status": "registration_or_platform_overlay",
+      "samples": 10
+    },
+    {
+      "label_id": "OCR_0009",
+      "start": 1.75,
+      "end": 4.25,
+      "text": "第412924号",
+      "confidence": 0.942,
+      "bbox": [
+        0.7704,
+        0.9646,
+        0.937,
+        0.9896
+      ],
+      "category": "watermark",
+      "category_status": "registration_or_platform_overlay",
+      "samples": 10
+    },
+    {
+      "label_id": "OCR_0010",
+      "start": 1.75,
+      "end": 4.25,
+      "text": "百度",
+      "confidence": 0.961,
+      "bbox": [
+        0.4241,
+        0.9677,
+        0.4907,
+        0.9885
+      ],
+      "category": "watermark",
+      "category_status": "registration_or_platform_overlay",
+      "samples": 10
+    },
+    {
+      "label_id": "OCR_0011",
+      "start": 3.0,
+      "end": 4.25,
+      "text": "你的饭给狗吃了",
+      "confidence": 0.907,
+      "bbox": [
+        0.2574,
+        0.6385,
+        0.7315,
+        0.6885
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 5
+    },
+    {
+      "label_id": "OCR_0012",
+      "start": 6.75,
+      "end": 7.75,
+      "text": "该你吃了",
+      "confidence": 0.939,
+      "bbox": [
+        0.3593,
+        0.6385,
+        0.637,
+        0.6885
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 4
+    },
+    {
+      "label_id": "OCR_0013",
+      "start": 22.25,
+      "end": 22.5,
+      "text": "这是今沃的午餐",
+      "confidence": 0.303,
+      "bbox": [
+        0.2593,
+        0.6396,
+        0.7444,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 1
+    },
+    {
+      "label_id": "OCR_0014",
+      "start": 24.0,
+      "end": 25.0,
+      "text": "结婚三年",
+      "confidence": 0.973,
+      "bbox": [
+        0.3556,
+        0.6375,
+        0.6407,
+        0.6875
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 4
+    },
+    {
+      "label_id": "OCR_0015",
+      "start": 25.5,
+      "end": 26.25,
+      "text": "我的妻子对餐饮要求",
+      "confidence": 0.915,
+      "bbox": [
+        0.1963,
+        0.6396,
+        0.8074,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 3
+    },
+    {
+      "label_id": "OCR_0016",
+      "start": 28.75,
+      "end": 29.75,
+      "text": "从不吃外卖",
+      "confidence": 0.97,
+      "bbox": [
+        0.3296,
+        0.6396,
+        0.6741,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 4
+    },
+    {
+      "label_id": "OCR_0017",
+      "start": 29.75,
+      "end": 30.75,
+      "text": "不碰垃圾食品",
+      "confidence": 0.984,
+      "bbox": [
+        0.2963,
+        0.6396,
+        0.7037,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 4
+    },
+    {
+      "label_id": "OCR_0018",
+      "start": 31.5,
+      "end": 31.75,
+      "text": "斫以我每天四点起",
+      "confidence": 0.314,
+      "bbox": [
+        0.2296,
+        0.6396,
+        0.7741,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 1
+    },
+    {
+      "label_id": "OCR_0019",
+      "start": 33.25,
+      "end": 35.5,
+      "text": "给她做最健康卫生的三餐",
+      "confidence": 0.827,
+      "bbox": [
+        0.1259,
+        0.6365,
+        0.8685,
+        0.6885
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 9
+    },
+    {
+      "label_id": "OCR_0020",
+      "start": 37.25,
+      "end": 38.25,
+      "text": "都是早上四点",
+      "confidence": 0.782,
+      "bbox": [
+        0.2926,
+        0.6396,
+        0.7074,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 4
+    },
+    {
+      "label_id": "OCR_0021",
+      "start": 38.25,
+      "end": 40.0,
+      "text": "从莱市场买最新鲜的食材",
+      "confidence": 0.879,
+      "bbox": [
+        0.1333,
+        0.6365,
+        0.8685,
+        0.6885
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 7
+    },
+    {
+      "label_id": "OCR_0022",
+      "start": 41.0,
+      "end": 41.5,
+      "text": "三遍",
+      "confidence": 0.933,
+      "bbox": [
+        0.4352,
+        0.6448,
+        0.5722,
+        0.6844
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 2
+    },
+    {
+      "label_id": "OCR_0023",
+      "start": 41.75,
+      "end": 42.75,
+      "text": "还用果蔬清洁剂",
+      "confidence": 0.967,
+      "bbox": [
+        0.2593,
+        0.6375,
+        0.7407,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 4
+    },
+    {
+      "label_id": "OCR_0024",
+      "start": 42.75,
+      "end": 43.75,
+      "text": "浸泡了十五分钟",
+      "confidence": 0.982,
+      "bbox": [
+        0.2611,
+        0.6385,
+        0.7389,
+        0.6885
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 4
+    },
+    {
+      "label_id": "OCR_0025",
+      "start": 44.0,
+      "end": 44.75,
+      "text": "行了",
+      "confidence": 0.993,
+      "bbox": [
+        0.4241,
+        0.6406,
+        0.5685,
+        0.6865
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 3
+    },
+    {
+      "label_id": "OCR_0026",
+      "start": 45.0,
+      "end": 45.75,
+      "text": "你走吧",
+      "confidence": 0.826,
+      "bbox": [
+        0.3926,
+        0.6396,
+        0.6111,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 3
+    },
+    {
+      "label_id": "OCR_0027",
+      "start": 45.75,
+      "end": 47.25,
+      "text": "你一个行政部的小职员",
+      "confidence": 0.909,
+      "bbox": [
+        0.163,
+        0.6385,
+        0.8352,
+        0.6885
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 6
+    },
+    {
+      "label_id": "OCR_0028",
+      "start": 47.5,
+      "end": 48.5,
+      "text": "跟我这待太久",
+      "confidence": 0.952,
+      "bbox": [
+        0.2963,
+        0.6375,
+        0.7074,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 4
+    },
+    {
+      "label_id": "OCR_0029",
+      "start": 49.75,
+      "end": 51.0,
+      "text": "会引起别入不必要的揣测",
+      "confidence": 0.436,
+      "bbox": [
+        0.1296,
+        0.6396,
+        0.8741,
+        0.6917
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 5
+    },
+    {
+      "label_id": "OCR_0030",
+      "start": 51.0,
+      "end": 52.75,
+      "text": "Espresso",
+      "confidence": 0.998,
+      "bbox": [
+        0.1204,
+        0.0156,
+        0.3111,
+        0.0563
+      ],
+      "category": "unknown",
+      "category_status": "review_required",
+      "samples": 7
+    },
+    {
+      "label_id": "OCR_0031",
+      "start": 51.0,
+      "end": 52.5,
+      "text": "Iced Lae",
+      "confidence": 0.742,
+      "bbox": [
+        0.0704,
+        0.0604,
+        0.2704,
+        0.0896
+      ],
+      "category": "unknown",
+      "category_status": "review_required",
+      "samples": 6
+    },
+    {
+      "label_id": "OCR_0032",
+      "start": 51.0,
+      "end": 52.75,
+      "text": "Iced Mocha",
+      "confidence": 0.709,
+      "bbox": [
+        0.0556,
+        0.1021,
+        0.2889,
+        0.1292
+      ],
+      "category": "unknown",
+      "category_status": "review_required",
+      "samples": 7
+    },
+    {
+      "label_id": "OCR_0033",
+      "start": 51.0,
+      "end": 51.5,
+      "text": "Iced Caopuccino",
+      "confidence": 0.776,
+      "bbox": [
+        0.0111,
+        0.1417,
+        0.3407,
+        0.1708
+      ],
+      "category": "unknown",
+      "category_status": "review_required",
+      "samples": 2
+    },
+    {
+      "label_id": "OCR_0034",
+      "start": 51.25,
+      "end": 51.5,
+      "text": "Doo",
+      "confidence": 0.333,
+      "bbox": [
+        0.1556,
+        0.2583,
+        0.2815,
+        0.2833
+      ],
+      "category": "unknown",
+      "category_status": "review_required",
+      "samples": 1
+    },
+    {
+      "label_id": "OCR_0035",
+      "start": 51.5,
+      "end": 51.75,
+      "text": "CodAm ncono",
+      "confidence": 0.386,
+      "bbox": [
+        0.037,
+        0.1792,
+        0.337,
+        0.2104
+      ],
+      "category": "unknown",
+      "category_status": "review_required",
+      "samples": 1
+    },
+    {
+      "label_id": "OCR_0036",
+      "start": 51.75,
+      "end": 52.75,
+      "text": "Iced Caopuccino",
+      "confidence": 0.662,
+      "bbox": [
+        0.0148,
+        0.1417,
+        0.3481,
+        0.1708
+      ],
+      "category": "unknown",
+      "category_status": "review_required",
+      "samples": 4
+    },
+    {
+      "label_id": "OCR_0037",
+      "start": 52.0,
+      "end": 52.25,
+      "text": "lc",
+      "confidence": 0.464,
+      "bbox": [
+        0.0037,
+        0.2229,
+        0.0519,
+        0.2479
+      ],
+      "category": "unknown",
+      "category_status": "review_required",
+      "samples": 1
+    },
+    {
+      "label_id": "OCR_0038",
+      "start": 52.0,
+      "end": 52.25,
+      "text": "0o",
+      "confidence": 0.425,
+      "bbox": [
+        0.163,
+        0.2583,
+        0.2296,
+        0.2833
+      ],
+      "category": "unknown",
+      "category_status": "review_required",
+      "samples": 1
+    },
+    {
+      "label_id": "OCR_0039",
+      "start": 52.5,
+      "end": 52.75,
+      "text": "IC",
+      "confidence": 0.771,
+      "bbox": [
+        0.0093,
+        0.224,
+        0.0537,
+        0.2448
+      ],
+      "category": "unknown",
+      "category_status": "review_required",
+      "samples": 1
+    },
+    {
+      "label_id": "OCR_0040",
+      "start": 54.0,
+      "end": 55.0,
+      "text": "Icsa Espresso",
+      "confidence": 0.695,
+      "bbox": [
+        0.0463,
+        0.0177,
+        0.3296,
+        0.0563
+      ],
+      "category": "unknown",
+      "category_status": "review_required",
+      "samples": 4
+    },
+    {
+      "label_id": "OCR_0041",
+      "start": 54.0,
+      "end": 55.0,
+      "text": "Iced Lae",
+      "confidence": 0.594,
+      "bbox": [
+        0.0926,
+        0.0625,
+        0.2889,
+        0.0896
+      ],
+      "category": "unknown",
+      "category_status": "review_required",
+      "samples": 4
+    },
+    {
+      "label_id": "OCR_0042",
+      "start": 54.0,
+      "end": 55.0,
+      "text": "Iced Mocha",
+      "confidence": 0.652,
+      "bbox": [
+        0.0778,
+        0.1021,
+        0.3074,
+        0.1292
+      ],
+      "category": "unknown",
+      "category_status": "review_required",
+      "samples": 4
+    },
+    {
+      "label_id": "OCR_0043",
+      "start": 54.0,
+      "end": 55.0,
+      "text": "Iced Caopuccino",
+      "confidence": 0.669,
+      "bbox": [
+        0.0296,
+        0.1417,
+        0.3593,
+        0.1708
+      ],
+      "category": "unknown",
+      "category_status": "review_required",
+      "samples": 4
+    },
+    {
+      "label_id": "OCR_0044",
+      "start": 54.0,
+      "end": 54.5,
+      "text": "CodAm rcano",
+      "confidence": 0.432,
+      "bbox": [
+        0.0556,
+        0.1812,
+        0.3519,
+        0.2104
+      ],
+      "category": "unknown",
+      "category_status": "review_required",
+      "samples": 2
+    },
+    {
+      "label_id": "OCR_0045",
+      "start": 54.25,
+      "end": 55.0,
+      "text": "Doppio",
+      "confidence": 0.754,
+      "bbox": [
+        0.1741,
+        0.2583,
+        0.3259,
+        0.2854
+      ],
+      "category": "unknown",
+      "category_status": "review_required",
+      "samples": 3
+    },
+    {
+      "label_id": "OCR_0046",
+      "start": 56.5,
+      "end": 57.25,
+      "text": "那你趁热吃",
+      "confidence": 0.961,
+      "bbox": [
+        0.3222,
+        0.6375,
+        0.6778,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 3
+    },
+    {
+      "label_id": "OCR_0047",
+      "start": 57.75,
+      "end": 59.0,
+      "text": "凉了对胃不好",
+      "confidence": 0.906,
+      "bbox": [
+        0.2944,
+        0.6354,
+        0.7111,
+        0.6927
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 5
+    },
+    {
+      "label_id": "OCR_0048",
+      "start": 63.0,
+      "end": 63.5,
+      "text": "炎辰",
+      "confidence": 0.978,
+      "bbox": [
+        0.4259,
+        0.6396,
+        0.5778,
+        0.6896
+      ],
+      "category": "unknown",
+      "category_status": "review_required",
+      "samples": 2
+    },
+    {
+      "label_id": "OCR_0049",
+      "start": 63.5,
+      "end": 65.0,
+      "text": "你又去给瑶瑶送饭了",
+      "confidence": 0.912,
+      "bbox": [
+        0.1926,
+        0.6375,
+        0.8,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 6
+    },
+    {
+      "label_id": "OCR_0050",
+      "start": 65.0,
+      "end": 66.25,
+      "text": "真是辛苦你了",
+      "confidence": 0.9,
+      "bbox": [
+        0.2926,
+        0.6396,
+        0.7,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 5
+    },
+    {
+      "label_id": "OCR_0051",
+      "start": 66.25,
+      "end": 67.25,
+      "text": "照顾妻子",
+      "confidence": 0.925,
+      "bbox": [
+        0.3593,
+        0.6385,
+        0.6407,
+        0.6885
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 4
+    },
+    {
+      "label_id": "OCR_0052",
+      "start": 67.5,
+      "end": 69.0,
+      "text": "只是我作为丈夫的责任",
+      "confidence": 0.983,
+      "bbox": [
+        0.1667,
+        0.6396,
+        0.8407,
+        0.6917
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 6
+    },
+    {
+      "label_id": "OCR_0053",
+      "start": 70.0,
+      "end": 71.25,
+      "text": "当年要不是你",
+      "confidence": 0.967,
+      "bbox": [
+        0.2963,
+        0.6396,
+        0.7074,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 5
+    },
+    {
+      "label_id": "OCR_0054",
+      "start": 71.5,
+      "end": 73.5,
+      "text": "与我们夏氏商业联姻",
+      "confidence": 0.955,
+      "bbox": [
+        0.2,
+        0.6396,
+        0.8037,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 8
+    },
+    {
+      "label_id": "OCR_0055",
+      "start": 73.5,
+      "end": 74.5,
+      "text": "我们夏氏集团",
+      "confidence": 0.902,
+      "bbox": [
+        0.2926,
+        0.6396,
+        0.7037,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 4
+    },
+    {
+      "label_id": "OCR_0056",
+      "start": 74.5,
+      "end": 76.25,
+      "text": "早在三年前就破产了",
+      "confidence": 0.94,
+      "bbox": [
+        0.1963,
+        0.6396,
+        0.8,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 7
+    },
+    {
+      "label_id": "OCR_0057",
+      "start": 76.25,
+      "end": 78.0,
+      "text": "你堂堂陆氏集团继承人",
+      "confidence": 0.889,
+      "bbox": [
+        0.163,
+        0.6375,
+        0.8407,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 7
+    },
+    {
+      "label_id": "OCR_0058",
+      "start": 78.25,
+      "end": 79.25,
+      "text": "甘愿隐姓埋名",
+      "confidence": 0.982,
+      "bbox": [
+        0.2944,
+        0.6385,
+        0.6981,
+        0.6885
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 4
+    },
+    {
+      "label_id": "OCR_0059",
+      "start": 79.25,
+      "end": 80.75,
+      "text": "来我们公司做一个小职员",
+      "confidence": 0.834,
+      "bbox": [
+        0.1296,
+        0.6396,
+        0.8704,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 6
+    },
+    {
+      "label_id": "OCR_0060",
+      "start": 81.25,
+      "end": 83.0,
+      "text": "一次次帮公司填窟窿",
+      "confidence": 0.938,
+      "bbox": [
+        0.1963,
+        0.6396,
+        0.8074,
+        0.6917
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 7
+    },
+    {
+      "label_id": "OCR_0061",
+      "start": 83.0,
+      "end": 84.0,
+      "text": "我隐瞒身份",
+      "confidence": 0.986,
+      "bbox": [
+        0.3259,
+        0.6396,
+        0.6741,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 4
+    },
+    {
+      "label_id": "OCR_0062",
+      "start": 84.0,
+      "end": 86.0,
+      "text": "一是不想让公司上下知道",
+      "confidence": 0.937,
+      "bbox": [
+        0.1333,
+        0.6396,
+        0.8704,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 8
+    },
+    {
+      "label_id": "OCR_0063",
+      "start": 86.0,
+      "end": 87.75,
+      "text": "夏氏靠陆氏撑腰",
+      "confidence": 0.655,
+      "bbox": [
+        0.263,
+        0.6396,
+        0.7407,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 7
+    },
+    {
+      "label_id": "OCR_0064",
+      "start": 88.0,
+      "end": 89.0,
+      "text": "免得人心浮动",
+      "confidence": 0.955,
+      "bbox": [
+        0.2926,
+        0.6396,
+        0.7037,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 4
+    },
+    {
+      "label_id": "OCR_0065",
+      "start": 89.5,
+      "end": 91.0,
+      "text": "也是对明瑶的一种考验吧",
+      "confidence": 0.853,
+      "bbox": [
+        0.1296,
+        0.6385,
+        0.8685,
+        0.6917
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 6
+    },
+    {
+      "label_id": "OCR_0066",
+      "start": 91.25,
+      "end": 92.5,
+      "text": "明瑶她不懂事",
+      "confidence": 0.934,
+      "bbox": [
+        0.2926,
+        0.6396,
+        0.7037,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 5
+    },
+    {
+      "label_id": "OCR_0067",
+      "start": 93.0,
+      "end": 94.25,
+      "text": "不知道你的好",
+      "confidence": 0.947,
+      "bbox": [
+        0.2963,
+        0.6396,
+        0.7074,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 5
+    },
+    {
+      "label_id": "OCR_0068",
+      "start": 94.25,
+      "end": 95.5,
+      "text": "我作为当爸的",
+      "confidence": 0.982,
+      "bbox": [
+        0.2907,
+        0.6365,
+        0.7074,
+        0.6948
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 5
+    },
+    {
+      "label_id": "OCR_0069",
+      "start": 96.25,
+      "end": 97.5,
+      "text": "真的很感激你啊",
+      "confidence": 0.963,
+      "bbox": [
+        0.2648,
+        0.6406,
+        0.7389,
+        0.6865
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 5
+    },
+    {
+      "label_id": "OCR_0070",
+      "start": 97.75,
+      "end": 98.25,
+      "text": "不用",
+      "confidence": 0.989,
+      "bbox": [
+        0.4315,
+        0.6427,
+        0.5722,
+        0.6885
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 2
+    },
+    {
+      "label_id": "OCR_0071",
+      "start": 101.25,
+      "end": 102.75,
+      "text": "我车钥匙落在餐厅了",
+      "confidence": 0.892,
+      "bbox": [
+        0.1926,
+        0.6375,
+        0.8,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 6
+    },
+    {
+      "label_id": "OCR_0072",
+      "start": 103.25,
+      "end": 104.25,
+      "text": "我回去拿-下",
+      "confidence": 0.696,
+      "bbox": [
+        0.2926,
+        0.6396,
+        0.7074,
+        0.6896
+      ],
+      "category": "dialogue",
+      "category_status": "asr_corroborated",
+      "samples": 4
+    }
+  ],
+  "perception_quality": {
+    "dialogue_count": 54,
+    "expected_dialogue_count": 55,
+    "dialogue_count_delta": -1,
+    "speaker_count": 3,
+    "expected_speaker_count": 3,
+    "speaker_count_mode": "operator_constrained",
+    "speaker_count_is_independent_validation": false,
+    "unresolved_speaker_lines": 0,
+    "unresolved_face_lines": 54,
+    "unnamed_lines": 54,
+    "review_required": true,
+    "accuracy_status": "not_measured_without_timestamped_ground_truth",
+    "warnings": [
+      "Matching counts alone does not establish correct dialogue, speaker, or face attribution.",
+      "Face IDs are episode-local. Names are retained only with explicit OCR evidence."
+    ],
+    "visual_enrichment_status": "complete",
+    "ocr_label_count": 72,
+    "face_count": 15
+  },
+  "lines": [
+    {
+      "index": 0,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0006",
+          "start": 1.0,
+          "end": 4.25,
+          "text": "2026",
+          "confidence": 1.0,
+          "bbox": [
+            0.6759,
+            0.9677,
+            0.7537,
+            0.9865
+          ],
+          "category": "watermark",
+          "category_status": "registration_or_platform_overlay",
+          "samples": 13
+        },
+        {
+          "label_id": "OCR_0007",
+          "start": 1.75,
+          "end": 2.25,
+          "text": "老婆",
+          "confidence": 0.964,
+          "bbox": [
+            0.4278,
+            0.6406,
+            0.5759,
+            0.6865
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 2
+        },
+        {
+          "label_id": "OCR_0008",
+          "start": 1.75,
+          "end": 4.25,
+          "text": "网微剧备字",
+          "confidence": 0.865,
+          "bbox": [
+            0.5074,
+            0.9646,
+            0.6593,
+            0.9896
+          ],
+          "category": "watermark",
+          "category_status": "registration_or_platform_overlay",
+          "samples": 10
+        },
+        {
+          "label_id": "OCR_0009",
+          "start": 1.75,
+          "end": 4.25,
+          "text": "第412924号",
+          "confidence": 0.942,
+          "bbox": [
+            0.7704,
+            0.9646,
+            0.937,
+            0.9896
+          ],
+          "category": "watermark",
+          "category_status": "registration_or_platform_overlay",
+          "samples": 10
+        },
+        {
+          "label_id": "OCR_0010",
+          "start": 1.75,
+          "end": 4.25,
+          "text": "百度",
+          "confidence": 0.961,
+          "bbox": [
+            0.4241,
+            0.9677,
+            0.4907,
+            0.9885
+          ],
+          "category": "watermark",
+          "category_status": "registration_or_platform_overlay",
+          "samples": 10
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "老婆 你的",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": false,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 1.26,
+      "end": 2.94,
+      "target_duration": 1.68,
+      "text_vi": "Chị vợ,",
+      "source_corrected": "老婆",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 1,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0006",
+          "start": 1.0,
+          "end": 4.25,
+          "text": "2026",
+          "confidence": 1.0,
+          "bbox": [
+            0.6759,
+            0.9677,
+            0.7537,
+            0.9865
+          ],
+          "category": "watermark",
+          "category_status": "registration_or_platform_overlay",
+          "samples": 13
+        },
+        {
+          "label_id": "OCR_0008",
+          "start": 1.75,
+          "end": 4.25,
+          "text": "网微剧备字",
+          "confidence": 0.865,
+          "bbox": [
+            0.5074,
+            0.9646,
+            0.6593,
+            0.9896
+          ],
+          "category": "watermark",
+          "category_status": "registration_or_platform_overlay",
+          "samples": 10
+        },
+        {
+          "label_id": "OCR_0009",
+          "start": 1.75,
+          "end": 4.25,
+          "text": "第412924号",
+          "confidence": 0.942,
+          "bbox": [
+            0.7704,
+            0.9646,
+            0.937,
+            0.9896
+          ],
+          "category": "watermark",
+          "category_status": "registration_or_platform_overlay",
+          "samples": 10
+        },
+        {
+          "label_id": "OCR_0010",
+          "start": 1.75,
+          "end": 4.25,
+          "text": "百度",
+          "confidence": 0.961,
+          "bbox": [
+            0.4241,
+            0.9677,
+            0.4907,
+            0.9885
+          ],
+          "category": "watermark",
+          "category_status": "registration_or_platform_overlay",
+          "samples": 10
+        },
+        {
+          "label_id": "OCR_0011",
+          "start": 3.0,
+          "end": 4.25,
+          "text": "你的饭给狗吃了",
+          "confidence": 0.907,
+          "bbox": [
+            0.2574,
+            0.6385,
+            0.7315,
+            0.6885
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 5
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "饭给狗吃了你就该吃狗的狗吃完了 该",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 2.94,
+      "end": 6.72,
+      "target_duration": 3.78,
+      "text_vi": "Đánh thức mày ăn xong rồi thì cũng nên bị chó ăn",
+      "source_corrected": "你的饭给狗吃了你就该吃狗的狗吃完了",
+      "emotion_tag": "生气"
+    },
+    {
+      "index": 2,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0012",
+          "start": 6.75,
+          "end": 7.75,
+          "text": "该你吃了",
+          "confidence": 0.939,
+          "bbox": [
+            0.3593,
+            0.6385,
+            0.637,
+            0.6885
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 4
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "你吃了",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": false,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 6.72,
+      "end": 7.54,
+      "target_duration": 0.82,
+      "text_vi": "Bạn đã ăn rồi",
+      "source_corrected": "该你吃了",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 3,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "吃这是今天的",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": false,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 8.25,
+      "end": 22.25,
+      "target_duration": 14.0,
+      "text_vi": "Đây là bữa ăn hôm nay.",
+      "source_corrected": "吃这是今天的",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 4,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0013",
+          "start": 22.25,
+          "end": 22.5,
+          "text": "这是今沃的午餐",
+          "confidence": 0.303,
+          "bbox": [
+            0.2593,
+            0.6396,
+            0.7444,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 1
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "午餐",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": false,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 22.25,
+      "end": 22.77,
+      "target_duration": 0.52,
+      "text_vi": "Trưa ăn gì?",
+      "source_corrected": "午餐",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 5,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0014",
+          "start": 24.0,
+          "end": 25.0,
+          "text": "结婚三年",
+          "confidence": 0.973,
+          "bbox": [
+            0.3556,
+            0.6375,
+            0.6407,
+            0.6875
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 4
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "结婚三年我的",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": false,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 23.57,
+      "end": 25.47,
+      "target_duration": 1.9,
+      "text_vi": "Hôn nhân ba năm nay của tôi",
+      "source_corrected": "结婚三年我的",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 6,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0015",
+          "start": 25.5,
+          "end": 26.25,
+          "text": "我的妻子对餐饮要求",
+          "confidence": 0.915,
+          "bbox": [
+            0.1963,
+            0.6396,
+            0.8074,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 3
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "妻子对餐饮要求苛刻到极致从",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 25.47,
+      "end": 28.63,
+      "target_duration": 3.16,
+      "text_vi": "Chị vợ của tôi rất kén ăn đến mức cực đoan về",
+      "source_corrected": "妻子对餐饮要求苛刻到极致从",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 7,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0016",
+          "start": 28.75,
+          "end": 29.75,
+          "text": "从不吃外卖",
+          "confidence": 0.97,
+          "bbox": [
+            0.3296,
+            0.6396,
+            0.6741,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 4
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "不吃外卖 不",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": false,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 28.63,
+      "end": 29.65,
+      "target_duration": 1.02,
+      "text_vi": "Không ăn đồ ăn vặt",
+      "source_corrected": "从不吃外卖",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 8,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0016",
+          "start": 28.75,
+          "end": 29.75,
+          "text": "从不吃外卖",
+          "confidence": 0.97,
+          "bbox": [
+            0.3296,
+            0.6396,
+            0.6741,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 4
+        },
+        {
+          "label_id": "OCR_0017",
+          "start": 29.75,
+          "end": 30.75,
+          "text": "不碰垃圾食品",
+          "confidence": 0.984,
+          "bbox": [
+            0.2963,
+            0.6396,
+            0.7037,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 4
+        },
+        {
+          "label_id": "OCR_0018",
+          "start": 31.5,
+          "end": 31.75,
+          "text": "斫以我每天四点起",
+          "confidence": 0.314,
+          "bbox": [
+            0.2296,
+            0.6396,
+            0.7741,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 1
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "碰垃圾食品所以我每",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 29.65,
+      "end": 31.51,
+      "target_duration": 1.86,
+      "text_vi": "Tôi không ăn đồ ăn nhanh nên mỗi",
+      "source_corrected": "不碰垃圾食品所以我每",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 9,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0018",
+          "start": 31.5,
+          "end": 31.75,
+          "text": "斫以我每天四点起",
+          "confidence": 0.314,
+          "bbox": [
+            0.2296,
+            0.6396,
+            0.7741,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 1
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "天四点起给她",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 31.51,
+      "end": 33.19,
+      "target_duration": 1.68,
+      "text_vi": "Tôi dậy lúc 4 giờ mỗi ngày cho cô ấy",
+      "source_corrected": "斫以我每天四点起给她",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 10,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0019",
+          "start": 33.25,
+          "end": 35.5,
+          "text": "给她做最健康卫生的三餐",
+          "confidence": 0.827,
+          "bbox": [
+            0.1259,
+            0.6365,
+            0.8685,
+            0.6885
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 9
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "做最健康卫生的三餐",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 33.19,
+      "end": 35.19,
+      "target_duration": 2.0,
+      "text_vi": "Làm ba bữa ăn sạch sẽ và khỏe mạnh cho cô ấy",
+      "source_corrected": "给她做最健康卫生的三餐",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 11,
+      "speaker_id": "SPK_02",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0019",
+          "start": 33.25,
+          "end": 35.5,
+          "text": "给她做最健康卫生的三餐",
+          "confidence": 0.827,
+          "bbox": [
+            0.1259,
+            0.6365,
+            0.8685,
+            0.6885
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 9
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "今天食材新鲜吗都是",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_02.wav",
+      "start": 35.19,
+      "end": 37.21,
+      "target_duration": 2.02,
+      "text_vi": "Hôm nay thực phẩm còn tươi không nhỉ? Tôi sẽ làm ba bữa ăn sạch sẽ và an toàn cho cô ấy.",
+      "source_corrected": "今天食材新鲜吗都是给她做最健康卫生的三餐",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 12,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0020",
+          "start": 37.25,
+          "end": 38.25,
+          "text": "都是早上四点",
+          "confidence": 0.782,
+          "bbox": [
+            0.2926,
+            0.6396,
+            0.7074,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 4
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "早上四点从",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 37.21,
+      "end": 38.13,
+      "target_duration": 0.92,
+      "text_vi": "Sáng sớm bốn giờ để nấu những bữa ăn sạch sẽ nhất cho cô ấy",
+      "source_corrected": "早上四点从",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 13,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0020",
+          "start": 37.25,
+          "end": 38.25,
+          "text": "都是早上四点",
+          "confidence": 0.782,
+          "bbox": [
+            0.2926,
+            0.6396,
+            0.7074,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 4
+        },
+        {
+          "label_id": "OCR_0021",
+          "start": 38.25,
+          "end": 40.0,
+          "text": "从莱市场买最新鲜的食材",
+          "confidence": 0.879,
+          "bbox": [
+            0.1333,
+            0.6365,
+            0.8685,
+            0.6885
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 7
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "菜市场买最新鲜的食材菜",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 38.13,
+      "end": 39.93,
+      "target_duration": 1.8,
+      "text_vi": "Sáng sớm mua nguyên liệu tươi ngon từ chợ",
+      "source_corrected": "都是早上四点从莱市场买最新鲜的食材",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 14,
+      "speaker_id": "SPK_02",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0021",
+          "start": 38.25,
+          "end": 40.0,
+          "text": "从莱市场买最新鲜的食材",
+          "confidence": 0.879,
+          "bbox": [
+            0.1333,
+            0.6365,
+            0.8685,
+            0.6885
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 7
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "市场洗了几遍三",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_02.wav",
+      "start": 39.93,
+      "end": 40.97,
+      "target_duration": 1.04,
+      "text_vi": "Hôm nay chúng tôi mua nguyên liệu tươi nhất từ chợ sáng sớm lúc 4 giờ.",
+      "source_corrected": "从莱市场买最新鲜的食材",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 15,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0022",
+          "start": 41.0,
+          "end": 41.5,
+          "text": "三遍",
+          "confidence": 0.933,
+          "bbox": [
+            0.4352,
+            0.6448,
+            0.5722,
+            0.6844
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 2
+        },
+        {
+          "label_id": "OCR_0023",
+          "start": 41.75,
+          "end": 42.75,
+          "text": "还用果蔬清洁剂",
+          "confidence": 0.967,
+          "bbox": [
+            0.2593,
+            0.6375,
+            0.7407,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 4
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "遍还用",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 40.97,
+      "end": 41.81,
+      "target_duration": 0.84,
+      "text_vi": "Ba lần rửa vẫn cần dùng chất tẩy rửa từ cây trái.",
+      "source_corrected": "三遍, 还用果蔬清洁剂",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 16,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0023",
+          "start": 41.75,
+          "end": 42.75,
+          "text": "还用果蔬清洁剂",
+          "confidence": 0.967,
+          "bbox": [
+            0.2593,
+            0.6375,
+            0.7407,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 4
+        },
+        {
+          "label_id": "OCR_0024",
+          "start": 42.75,
+          "end": 43.75,
+          "text": "浸泡了十五分钟",
+          "confidence": 0.982,
+          "bbox": [
+            0.2611,
+            0.6385,
+            0.7389,
+            0.6885
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 4
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "果蔬清洁剂浸",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 41.81,
+      "end": 42.79,
+      "target_duration": 0.98,
+      "text_vi": "Còn dùng nước rửa rau quả ngâm trong 15 phút.",
+      "source_corrected": "还用果蔬清洁剂浸泡了十五分钟",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 17,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0024",
+          "start": 42.75,
+          "end": 43.75,
+          "text": "浸泡了十五分钟",
+          "confidence": 0.982,
+          "bbox": [
+            0.2611,
+            0.6385,
+            0.7389,
+            0.6885
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 4
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "泡了十五分钟",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": false,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 42.79,
+      "end": 43.53,
+      "target_duration": 0.74,
+      "text_vi": "Ngâm trong 15 phút.",
+      "source_corrected": "浸泡了十五分钟",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 18,
+      "speaker_id": "SPK_03",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0024",
+          "start": 42.75,
+          "end": 43.75,
+          "text": "浸泡了十五分钟",
+          "confidence": 0.982,
+          "bbox": [
+            0.2611,
+            0.6385,
+            0.7389,
+            0.6885
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 4
+        },
+        {
+          "label_id": "OCR_0025",
+          "start": 44.0,
+          "end": 44.75,
+          "text": "行了",
+          "confidence": 0.993,
+          "bbox": [
+            0.4241,
+            0.6406,
+            0.5685,
+            0.6865
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 3
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "行了",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": false,
+      "ref_wav": "ref_SPK_03.wav",
+      "start": 43.53,
+      "end": 44.17,
+      "target_duration": 0.64,
+      "text_vi": "Được rồi",
+      "source_corrected": "行了",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 19,
+      "speaker_id": "SPK_02",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0025",
+          "start": 44.0,
+          "end": 44.75,
+          "text": "行了",
+          "confidence": 0.993,
+          "bbox": [
+            0.4241,
+            0.6406,
+            0.5685,
+            0.6865
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 3
+        },
+        {
+          "label_id": "OCR_0026",
+          "start": 45.0,
+          "end": 45.75,
+          "text": "你走吧",
+          "confidence": 0.826,
+          "bbox": [
+            0.3926,
+            0.6396,
+            0.6111,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 3
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "你走吧",
+      "translation_status": "translated",
+      "fallback_model": "facebook/nllb-200-distilled-600M",
+      "over_budget": false,
+      "ref_wav": "ref_SPK_02.wav",
+      "start": 44.17,
+      "end": 45.21,
+      "target_duration": 1.04,
+      "text_vi": "Đi đi.",
+      "source_corrected": "你走吧",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 20,
+      "speaker_id": "SPK_02",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0026",
+          "start": 45.0,
+          "end": 45.75,
+          "text": "你走吧",
+          "confidence": 0.826,
+          "bbox": [
+            0.3926,
+            0.6396,
+            0.6111,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 3
+        },
+        {
+          "label_id": "OCR_0027",
+          "start": 45.75,
+          "end": 47.25,
+          "text": "你一个行政部的小职员",
+          "confidence": 0.909,
+          "bbox": [
+            0.163,
+            0.6385,
+            0.8352,
+            0.6885
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 6
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "你一个行政部的小职员跟我",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_02.wav",
+      "start": 45.21,
+      "end": 47.45,
+      "target_duration": 2.24,
+      "text_vi": "Anh chỉ là nhân viên văn phòng nhỏ của bộ phận quản lý hành chính, sao còn dám với tay vào đây?",
+      "source_corrected": "你一个行政部的小职员还敢伸手进来？",
+      "emotion_tag": "怒"
+    },
+    {
+      "index": 21,
+      "speaker_id": "SPK_02",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0028",
+          "start": 47.5,
+          "end": 48.5,
+          "text": "跟我这待太久",
+          "confidence": 0.952,
+          "bbox": [
+            0.2963,
+            0.6375,
+            0.7074,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 4
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "这儿待待久会引起别人",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_02.wav",
+      "start": 47.45,
+      "end": 49.71,
+      "target_duration": 2.26,
+      "text_vi": "Ở đây lâu sẽ khiến mọi người nghĩ không đúng.",
+      "source_corrected": "跟我这待太久",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 22,
+      "speaker_id": "SPK_02",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0029",
+          "start": 49.75,
+          "end": 51.0,
+          "text": "会引起别入不必要的揣测",
+          "confidence": 0.436,
+          "bbox": [
+            0.1296,
+            0.6396,
+            0.8741,
+            0.6917
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 5
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "不必要的喘息",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_02.wav",
+      "start": 49.71,
+      "end": 50.61,
+      "target_duration": 0.9,
+      "text_vi": "Sẽ gây ra những suy đoán không cần thiết cho người khác",
+      "source_corrected": "会引起别入不必要的揣测",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 23,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0040",
+          "start": 54.0,
+          "end": 55.0,
+          "text": "Icsa Espresso",
+          "confidence": 0.695,
+          "bbox": [
+            0.0463,
+            0.0177,
+            0.3296,
+            0.0563
+          ],
+          "category": "unknown",
+          "category_status": "review_required",
+          "samples": 4
+        },
+        {
+          "label_id": "OCR_0041",
+          "start": 54.0,
+          "end": 55.0,
+          "text": "Iced Lae",
+          "confidence": 0.594,
+          "bbox": [
+            0.0926,
+            0.0625,
+            0.2889,
+            0.0896
+          ],
+          "category": "unknown",
+          "category_status": "review_required",
+          "samples": 4
+        },
+        {
+          "label_id": "OCR_0042",
+          "start": 54.0,
+          "end": 55.0,
+          "text": "Iced Mocha",
+          "confidence": 0.652,
+          "bbox": [
+            0.0778,
+            0.1021,
+            0.3074,
+            0.1292
+          ],
+          "category": "unknown",
+          "category_status": "review_required",
+          "samples": 4
+        },
+        {
+          "label_id": "OCR_0043",
+          "start": 54.0,
+          "end": 55.0,
+          "text": "Iced Caopuccino",
+          "confidence": 0.669,
+          "bbox": [
+            0.0296,
+            0.1417,
+            0.3593,
+            0.1708
+          ],
+          "category": "unknown",
+          "category_status": "review_required",
+          "samples": 4
+        },
+        {
+          "label_id": "OCR_0045",
+          "start": 54.25,
+          "end": 55.0,
+          "text": "Doppio",
+          "confidence": 0.754,
+          "bbox": [
+            0.1741,
+            0.2583,
+            0.3259,
+            0.2854
+          ],
+          "category": "unknown",
+          "category_status": "review_required",
+          "samples": 3
+        },
+        {
+          "label_id": "OCR_0046",
+          "start": 56.5,
+          "end": 57.25,
+          "text": "那你趁热吃",
+          "confidence": 0.961,
+          "bbox": [
+            0.3222,
+            0.6375,
+            0.6778,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 3
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "好 那你趁",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": false,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 54.68,
+      "end": 56.54,
+      "target_duration": 1.86,
+      "text_vi": "Được, thì bạn nên ăn ngay.",
+      "source_corrected": "那你趁热吃",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 24,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0046",
+          "start": 56.5,
+          "end": 57.25,
+          "text": "那你趁热吃",
+          "confidence": 0.961,
+          "bbox": [
+            0.3222,
+            0.6375,
+            0.6778,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 3
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "热吃",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": false,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 56.54,
+      "end": 56.76,
+      "target_duration": 0.22,
+      "text_vi": "Bạn hãy ăn ngay đi.",
+      "source_corrected": "那 你 趁 热 吃",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 25,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0047",
+          "start": 57.75,
+          "end": 59.0,
+          "text": "凉了对胃不好",
+          "confidence": 0.906,
+          "bbox": [
+            0.2944,
+            0.6354,
+            0.7111,
+            0.6927
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 5
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "凉了对胃不好",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 57.5,
+      "end": 58.62,
+      "target_duration": 1.12,
+      "text_vi": "Dùng đồ lạnh vào bụng không tốt",
+      "source_corrected": "凉了对胃不好",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 26,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0048",
+          "start": 63.0,
+          "end": 63.5,
+          "text": "炎辰",
+          "confidence": 0.978,
+          "bbox": [
+            0.4259,
+            0.6396,
+            0.5778,
+            0.6896
+          ],
+          "category": "unknown",
+          "category_status": "review_required",
+          "samples": 2
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "严柴 你",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": false,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 62.6,
+      "end": 63.48,
+      "target_duration": 0.88,
+      "text_vi": "Nguyễn Thạch, bạn",
+      "source_corrected": "嚴柴 你",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 27,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0048",
+          "start": 63.0,
+          "end": 63.5,
+          "text": "炎辰",
+          "confidence": 0.978,
+          "bbox": [
+            0.4259,
+            0.6396,
+            0.5778,
+            0.6896
+          ],
+          "category": "unknown",
+          "category_status": "review_required",
+          "samples": 2
+        },
+        {
+          "label_id": "OCR_0049",
+          "start": 63.5,
+          "end": 65.0,
+          "text": "你又去给瑶瑶送饭了",
+          "confidence": 0.912,
+          "bbox": [
+            0.1926,
+            0.6375,
+            0.8,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 6
+        },
+        {
+          "label_id": "OCR_0050",
+          "start": 65.0,
+          "end": 66.25,
+          "text": "真是辛苦你了",
+          "confidence": 0.9,
+          "bbox": [
+            0.2926,
+            0.6396,
+            0.7,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 5
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "又去给瑶瑶送饭了真",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 63.48,
+      "end": 65.06,
+      "target_duration": 1.58,
+      "text_vi": "Mày lại đi đưa cơm cho Dao Dao nữa, thật là mệt nhoài mày.",
+      "source_corrected": "你又去给瑶瑶送饭了，真是辛苦你了。",
+      "emotion_tag": "mệt nhoài"
+    },
+    {
+      "index": 28,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0050",
+          "start": 65.0,
+          "end": 66.25,
+          "text": "真是辛苦你了",
+          "confidence": 0.9,
+          "bbox": [
+            0.2926,
+            0.6396,
+            0.7,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 5
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "是辛苦你了照",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": false,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 65.06,
+      "end": 66.18,
+      "target_duration": 1.12,
+      "text_vi": "Thật là mệt nhọc cho bạn.",
+      "source_corrected": "真是辛苦你了",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 29,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0050",
+          "start": 65.0,
+          "end": 66.25,
+          "text": "真是辛苦你了",
+          "confidence": 0.9,
+          "bbox": [
+            0.2926,
+            0.6396,
+            0.7,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 5
+        },
+        {
+          "label_id": "OCR_0051",
+          "start": 66.25,
+          "end": 67.25,
+          "text": "照顾妻子",
+          "confidence": 0.925,
+          "bbox": [
+            0.3593,
+            0.6385,
+            0.6407,
+            0.6885
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 4
+        },
+        {
+          "label_id": "OCR_0052",
+          "start": 67.5,
+          "end": 69.0,
+          "text": "只是我作为丈夫的责任",
+          "confidence": 0.983,
+          "bbox": [
+            0.1667,
+            0.6396,
+            0.8407,
+            0.6917
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 6
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "顾妻子只是",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 66.18,
+      "end": 67.52,
+      "target_duration": 1.34,
+      "text_vi": "Chú thật đã cực nhọc rồi, chăm sóc vợ con chỉ là trách nhiệm của chồng.",
+      "source_corrected": "真是辛苦你了，照顾妻子和孩子，只是我作为丈夫的责任。",
+      "emotion_tag": "cảm kích"
+    },
+    {
+      "index": 30,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0052",
+          "start": 67.5,
+          "end": 69.0,
+          "text": "只是我作为丈夫的责任",
+          "confidence": 0.983,
+          "bbox": [
+            0.1667,
+            0.6396,
+            0.8407,
+            0.6917
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 6
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "我作为丈夫的责任",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 67.52,
+      "end": 68.74,
+      "target_duration": 1.22,
+      "text_vi": "Đó chỉ là trách nhiệm của một người chồng",
+      "source_corrected": "只是我作为丈夫的责任",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 31,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0053",
+          "start": 70.0,
+          "end": 71.25,
+          "text": "当年要不是你",
+          "confidence": 0.967,
+          "bbox": [
+            0.2963,
+            0.6396,
+            0.7074,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 5
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "当年要不是你",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 69.6,
+      "end": 70.78,
+      "target_duration": 1.18,
+      "text_vi": "Năm đó không phải có có bạn sao?",
+      "source_corrected": "当年要不是你",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 32,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0053",
+          "start": 70.0,
+          "end": 71.25,
+          "text": "当年要不是你",
+          "confidence": 0.967,
+          "bbox": [
+            0.2963,
+            0.6396,
+            0.7074,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 5
+        },
+        {
+          "label_id": "OCR_0054",
+          "start": 71.5,
+          "end": 73.5,
+          "text": "与我们夏氏商业联姻",
+          "confidence": 0.955,
+          "bbox": [
+            0.2,
+            0.6396,
+            0.8037,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 8
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "与我们夏氏商业联姻我们",
+      "translation_status": "translated",
+      "fallback_model": "facebook/nllb-200-distilled-600M",
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 71.18,
+      "end": 73.42,
+      "target_duration": 2.24,
+      "text_vi": "Tôi đã kết hôn với ông Cha Cha trong kinh doanh.",
+      "source_corrected": "与我们夏氏商业联姻我们",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 33,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0054",
+          "start": 71.5,
+          "end": 73.5,
+          "text": "与我们夏氏商业联姻",
+          "confidence": 0.955,
+          "bbox": [
+            0.2,
+            0.6396,
+            0.8037,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 8
+        },
+        {
+          "label_id": "OCR_0055",
+          "start": 73.5,
+          "end": 74.5,
+          "text": "我们夏氏集团",
+          "confidence": 0.902,
+          "bbox": [
+            0.2926,
+            0.6396,
+            0.7037,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 4
+        },
+        {
+          "label_id": "OCR_0056",
+          "start": 74.5,
+          "end": 76.25,
+          "text": "早在三年前就破产了",
+          "confidence": 0.94,
+          "bbox": [
+            0.1963,
+            0.6396,
+            0.8,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 7
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "夏氏集团早",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 73.42,
+      "end": 74.52,
+      "target_duration": 1.1,
+      "text_vi": "Nhóm gia đình Hạ đã sớm liên hôn thương mại với chúng tôi từ ba năm trước.",
+      "source_corrected": "夏氏集团早在三年前就与我们夏氏商业联姻",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 34,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0056",
+          "start": 74.5,
+          "end": 76.25,
+          "text": "早在三年前就破产了",
+          "confidence": 0.94,
+          "bbox": [
+            0.1963,
+            0.6396,
+            0.8,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 7
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "在三年前就破产了你",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": false,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 74.52,
+      "end": 76.16,
+      "target_duration": 1.64,
+      "text_vi": "Ba năm trước đã phá sản rồi",
+      "source_corrected": "早在三年前就破产了",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 35,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0056",
+          "start": 74.5,
+          "end": 76.25,
+          "text": "早在三年前就破产了",
+          "confidence": 0.94,
+          "bbox": [
+            0.1963,
+            0.6396,
+            0.8,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 7
+        },
+        {
+          "label_id": "OCR_0057",
+          "start": 76.25,
+          "end": 78.0,
+          "text": "你堂堂陆氏集团继承人",
+          "confidence": 0.889,
+          "bbox": [
+            0.163,
+            0.6375,
+            0.8407,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 7
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "谈谈陆氏集团继承人甘愿",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 76.16,
+      "end": 78.2,
+      "target_duration": 2.04,
+      "text_vi": "Hãy nói về việc con cháu của gia đình Lü đã phá sản từ ba năm trước.",
+      "source_corrected": "早在三年前就破产了",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 36,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0058",
+          "start": 78.25,
+          "end": 79.25,
+          "text": "甘愿隐姓埋名",
+          "confidence": 0.982,
+          "bbox": [
+            0.2944,
+            0.6385,
+            0.6981,
+            0.6885
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 4
+        },
+        {
+          "label_id": "OCR_0059",
+          "start": 79.25,
+          "end": 80.75,
+          "text": "来我们公司做一个小职员",
+          "confidence": 0.834,
+          "bbox": [
+            0.1296,
+            0.6396,
+            0.8704,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 6
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "隐姓吗夏氏买民来我们",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 78.2,
+      "end": 79.3,
+      "target_duration": 1.1,
+      "text_vi": "Họ sẵn sàng giấu tên để làm một nhân viên nhỏ cho công ty chúng tôi.",
+      "source_corrected": "甘愿隐姓埋名来我们公司做一个小职员",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 37,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0059",
+          "start": 79.25,
+          "end": 80.75,
+          "text": "来我们公司做一个小职员",
+          "confidence": 0.834,
+          "bbox": [
+            0.1296,
+            0.6396,
+            0.8704,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 6
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "公司做一个小职员",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 79.3,
+      "end": 80.52,
+      "target_duration": 1.22,
+      "text_vi": "Hãy đến công ty chúng tôi làm một nhân viên nhỏ",
+      "source_corrected": "来我们公司做一个小职员",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 38,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0060",
+          "start": 81.25,
+          "end": 83.0,
+          "text": "一次次帮公司填窟窿",
+          "confidence": 0.938,
+          "bbox": [
+            0.1963,
+            0.6396,
+            0.8074,
+            0.6917
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 7
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "一次",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": false,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 80.92,
+      "end": 81.28,
+      "target_duration": 0.36,
+      "text_vi": "Một lần",
+      "source_corrected": "一次",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 39,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0060",
+          "start": 81.25,
+          "end": 83.0,
+          "text": "一次次帮公司填窟窿",
+          "confidence": 0.938,
+          "bbox": [
+            0.1963,
+            0.6396,
+            0.8074,
+            0.6917
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 7
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "次帮公司填窟窿我",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 81.28,
+      "end": 83.0,
+      "target_duration": 1.72,
+      "text_vi": "Một lần nữa tôi giúp công ty bù lỗ.",
+      "source_corrected": "一次次帮公司填窟窿",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 40,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0061",
+          "start": 83.0,
+          "end": 84.0,
+          "text": "我隐瞒身份",
+          "confidence": 0.986,
+          "bbox": [
+            0.3259,
+            0.6396,
+            0.6741,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 4
+        },
+        {
+          "label_id": "OCR_0062",
+          "start": 84.0,
+          "end": 86.0,
+          "text": "一是不想让公司上下知道",
+          "confidence": 0.937,
+          "bbox": [
+            0.1333,
+            0.6396,
+            0.8704,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 8
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "隐瞒身份一",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 83.0,
+      "end": 84.08,
+      "target_duration": 1.08,
+      "text_vi": "Tôi giấu danh tính vì không muốn công ty biết.",
+      "source_corrected": "我隐瞒身份一是不想让公司上下知道",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 41,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0062",
+          "start": 84.0,
+          "end": 86.0,
+          "text": "一是不想让公司上下知道",
+          "confidence": 0.937,
+          "bbox": [
+            0.1333,
+            0.6396,
+            0.8704,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 8
+        },
+        {
+          "label_id": "OCR_0063",
+          "start": 86.0,
+          "end": 87.75,
+          "text": "夏氏靠陆氏撑腰",
+          "confidence": 0.655,
+          "bbox": [
+            0.263,
+            0.6396,
+            0.7407,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 7
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "是不想让公司上下知道夏",
+      "translation_status": "translated",
+      "fallback_model": "facebook/nllb-200-distilled-600M",
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 84.08,
+      "end": 86.08,
+      "target_duration": 2.0,
+      "text_vi": "Tôi không muốn công ty biết về mùa hè.",
+      "source_corrected": "是不想让公司上下知道夏",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 42,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0063",
+          "start": 86.0,
+          "end": 87.75,
+          "text": "夏氏靠陆氏撑腰",
+          "confidence": 0.655,
+          "bbox": [
+            0.263,
+            0.6396,
+            0.7407,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 7
+        },
+        {
+          "label_id": "OCR_0064",
+          "start": 88.0,
+          "end": 89.0,
+          "text": "免得人心浮动",
+          "confidence": 0.955,
+          "bbox": [
+            0.2926,
+            0.6396,
+            0.7037,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 4
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "氏靠陆氏撑腰免得",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 86.08,
+      "end": 88.02,
+      "target_duration": 1.94,
+      "text_vi": "Hà gia đình dựa vào sự hỗ trợ của nhà Lü để không làm cho mọi người hoang mang.",
+      "source_corrected": "夏氏靠陆氏撑腰免得人心浮动",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 43,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0064",
+          "start": 88.0,
+          "end": 89.0,
+          "text": "免得人心浮动",
+          "confidence": 0.955,
+          "bbox": [
+            0.2926,
+            0.6396,
+            0.7037,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 4
+        },
+        {
+          "label_id": "OCR_0065",
+          "start": 89.5,
+          "end": 91.0,
+          "text": "也是对明瑶的一种考验吧",
+          "confidence": 0.853,
+          "bbox": [
+            0.1296,
+            0.6385,
+            0.8685,
+            0.6917
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 6
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "人心浮动二也是对",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 88.02,
+      "end": 89.6,
+      "target_duration": 1.58,
+      "text_vi": "Để không khiến lòng người dao động, cũng là một thử thách đối với Minh Vaughn.",
+      "source_corrected": "免得人心浮动，也是对明瑶的一种考验吧",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 44,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0065",
+          "start": 89.5,
+          "end": 91.0,
+          "text": "也是对明瑶的一种考验吧",
+          "confidence": 0.853,
+          "bbox": [
+            0.1296,
+            0.6385,
+            0.8685,
+            0.6917
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 6
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "明瑶的一种考验吧明",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 89.6,
+      "end": 91.16,
+      "target_duration": 1.56,
+      "text_vi": "Đây cũng là một thử thách đối với Minh Yao.",
+      "source_corrected": "也是对明瑶的一种考验吧",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 45,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0066",
+          "start": 91.25,
+          "end": 92.5,
+          "text": "明瑶她不懂事",
+          "confidence": 0.934,
+          "bbox": [
+            0.2926,
+            0.6396,
+            0.7037,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 5
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "瑶她不懂事",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": false,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 91.16,
+      "end": 92.0,
+      "target_duration": 0.84,
+      "text_vi": "Ming Yao không hiểu sự.",
+      "source_corrected": "明瑶她不懂事",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 46,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0067",
+          "start": 93.0,
+          "end": 94.25,
+          "text": "不知道你的好",
+          "confidence": 0.947,
+          "bbox": [
+            0.2963,
+            0.6396,
+            0.7074,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 5
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "我知道",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": false,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 92.72,
+      "end": 93.08,
+      "target_duration": 0.36,
+      "text_vi": "Tôi không biết.",
+      "source_corrected": "不知道你的好",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 47,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0067",
+          "start": 93.0,
+          "end": 94.25,
+          "text": "不知道你的好",
+          "confidence": 0.947,
+          "bbox": [
+            0.2963,
+            0.6396,
+            0.7074,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 5
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "你的好",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": false,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 93.08,
+      "end": 93.78,
+      "target_duration": 0.7,
+      "text_vi": "Không biết tốt hay xấu",
+      "source_corrected": "不知道好或坏",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 48,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0067",
+          "start": 93.0,
+          "end": 94.25,
+          "text": "不知道你的好",
+          "confidence": 0.947,
+          "bbox": [
+            0.2963,
+            0.6396,
+            0.7074,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 5
+        },
+        {
+          "label_id": "OCR_0068",
+          "start": 94.25,
+          "end": 95.5,
+          "text": "我作为当爸的",
+          "confidence": 0.982,
+          "bbox": [
+            0.2907,
+            0.6365,
+            0.7074,
+            0.6948
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 5
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "我作为当爸的",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 94.2,
+      "end": 95.22,
+      "target_duration": 1.02,
+      "text_vi": "Tôi là người làm cha, không biết làm sao tốt với bạn.",
+      "source_corrected": "我作为当爸的",
+      "emotion_tag": "nervous"
+    },
+    {
+      "index": 49,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0069",
+          "start": 96.25,
+          "end": 97.5,
+          "text": "真的很感激你啊",
+          "confidence": 0.963,
+          "bbox": [
+            0.2648,
+            0.6406,
+            0.7389,
+            0.6865
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 5
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "真的很",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": false,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 95.92,
+      "end": 96.28,
+      "target_duration": 0.36,
+      "text_vi": "Tôi rất cảm kích bạn.",
+      "source_corrected": "真的很感激你啊",
+      "emotion_tag": "cảm kích"
+    },
+    {
+      "index": 50,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0069",
+          "start": 96.25,
+          "end": 97.5,
+          "text": "真的很感激你啊",
+          "confidence": 0.963,
+          "bbox": [
+            0.2648,
+            0.6406,
+            0.7389,
+            0.6865
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 5
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "感激你啊",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": false,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 96.28,
+      "end": 97.2,
+      "target_duration": 0.92,
+      "text_vi": "Tôi rất cảm ơn bạn.",
+      "source_corrected": "真的很感激你啊",
+      "emotion_tag": "cảm kích"
+    },
+    {
+      "index": 51,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0069",
+          "start": 96.25,
+          "end": 97.5,
+          "text": "真的很感激你啊",
+          "confidence": 0.963,
+          "bbox": [
+            0.2648,
+            0.6406,
+            0.7389,
+            0.6865
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 5
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "不用",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": false,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 97.2,
+      "end": 97.6,
+      "target_duration": 0.4,
+      "text_vi": "Không cần đâu.",
+      "source_corrected": "不用",
+      "emotion_tag": "grateful"
+    },
+    {
+      "index": 52,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0071",
+          "start": 101.25,
+          "end": 102.75,
+          "text": "我车钥匙落在餐厅了",
+          "confidence": 0.892,
+          "bbox": [
+            0.1926,
+            0.6375,
+            0.8,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 6
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "我车钥匙落在餐厅里",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": true,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 100.87,
+      "end": 102.23,
+      "target_duration": 1.36,
+      "text_vi": "Tôi để chìa khóa xe ở quán ăn rồi.",
+      "source_corrected": "我车钥匙落在餐厅了",
+      "emotion_tag": "[]"
+    },
+    {
+      "index": 53,
+      "speaker_id": "SPK_01",
+      "face_id": null,
+      "character_name": null,
+      "identity_status": "unresolved",
+      "identity_confidence": 0,
+      "speaker_confidence": 1.0,
+      "ocr_labels": [
+        {
+          "label_id": "OCR_0072",
+          "start": 103.25,
+          "end": 104.25,
+          "text": "我回去拿-下",
+          "confidence": 0.696,
+          "bbox": [
+            0.2926,
+            0.6396,
+            0.7074,
+            0.6896
+          ],
+          "category": "dialogue",
+          "category_status": "asr_corroborated",
+          "samples": 4
+        }
+      ],
+      "time_labels": [],
+      "location_labels": [],
+      "narration_labels": [],
+      "source_text": "我回去拿一下",
+      "translation_status": "translated",
+      "fallback_model": null,
+      "over_budget": false,
+      "ref_wav": "ref_SPK_01.wav",
+      "start": 102.81,
+      "end": 103.71,
+      "target_duration": 0.9,
+      "text_vi": "Tôi đi lại lấy một chút.",
+      "source_corrected": "我回去拿一下",
+      "emotion_tag": "[]"
+    }
+  ],
+  "quality": {
+    "lines": 54,
+    "over_budget_lines": 32,
+    "mt_fallback_lines": 3,
+    "mt_fallback_license_note": "NLLB is CC-BY-NC-4.0; fallback used for this noncommercial test, not commercial deployment.",
+    "identity_preserved": true,
+    "avg_chars": 38.6,
+    "max_chars_observed": 95,
+    "limit": 220
+  }
+}
