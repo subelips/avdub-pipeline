@@ -1,7 +1,7 @@
 {
   "_comment": "LIVE state file on branch pipeline-state. Edited by core/github_sync.py via GitHub Contents API.",
   "version": 1,
-  "updated_at": "2026-12-18T03:05:24Z",
+  "updated_at": "2026-12-18T03:06:42Z",
   "jobs": {
     "demo_001": {
       "job_id": "demo_001",
@@ -94,8 +94,8 @@
         ]
       },
       "error": null,
-      "status": "PERCEPTION_COMPLETED",
-      "updated_at": "2026-12-18T03:05:24Z",
+      "status": "TRANSLATION_RUNNING",
+      "updated_at": "2026-12-18T03:06:42Z",
       "scripts": {
         "perception_raw": "state/jobs/e2e-character-lock/perception_raw.json"
       },
@@ -165,6 +165,12 @@
           "status": "PERCEPTION_COMPLETED",
           "at": "2026-12-18T03:05:24Z",
           "message": "Resume translation only: mixed-script repair with actual MT fallback"
+        },
+        {
+          "phase": 2,
+          "status": "TRANSLATION_RUNNING",
+          "at": "2026-12-18T03:06:42Z",
+          "message": "Translation phase diarization + localization started"
         }
       ],
       "detected_language": "zh",
