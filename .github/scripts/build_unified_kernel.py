@@ -43,7 +43,10 @@ STAGES = {
 
 
 def _b64(data: bytes) -> str:
-    return base64.b64encode(data).decode("ascii")
+    # gzip first: the reviewed manifest (~380 KB) compresses to ~32 KB, keeping
+    # the notebook well under Kaggle's SaveKernel body limit.
+    import gzip
+    return base64.b64encode(gzip.compress(data, 9)).decode("ascii")
 
 
 def build(root: Path, output_dir: Path, job_id: str, reviewed_manifest: Path) -> tuple[Path, Path]:
@@ -80,15 +83,15 @@ def build(root: Path, output_dir: Path, job_id: str, reviewed_manifest: Path) ->
     files_blob = _b64(json.dumps({p: _b64(b) for p, b in embedded.items()}).encode("utf-8"))
     env_blob = _b64(json.dumps(runtime_env).encode("utf-8"))
     bootstrap = (
-        "import os, sys, json, base64\n"
-        f"_FILES = json.loads(base64.b64decode({files_blob!r}).decode('utf-8'))\n"
+        "import os, sys, json, base64, gzip\n"
+        f"_FILES = json.loads(gzip.decompress(base64.b64decode({files_blob!r})).decode('utf-8'))\n"
         "for _p, _b in _FILES.items():\n"
         "    _dir = os.path.dirname(_p)\n"
         "    if _dir:\n"
         "        os.makedirs(_dir, exist_ok=True)\n"
         "    with open(_p, 'wb') as _f:\n"
-        "        _f.write(base64.b64decode(_b))\n"
-        f"_ENV = json.loads(base64.b64decode({env_blob!r}).decode('utf-8'))\n"
+        "        _f.write(gzip.decompress(base64.b64decode(_b)))\n"
+        f"_ENV = json.loads(gzip.decompress(base64.b64decode({env_blob!r})).decode('utf-8'))\n"
         "os.environ.update({k: str(v) for k, v in _ENV.items()})\n"
         "sys.path.insert(0, os.getcwd())\n"
         "print('[unified] recovered', len(_FILES), 'files; env keys:', len(_ENV))\n"
