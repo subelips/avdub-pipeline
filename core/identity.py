@@ -174,7 +174,7 @@ def quality_report(segments: list[dict], registry: list[dict], expected_lines: i
             "unresolved_speaker_lines": sum(not s.get("speaker_id") for s in segments),
             "unresolved_face_lines": sum(not s.get("face_id") for s in segments),
             "unnamed_lines": sum(not s.get("character_name") for s in segments),
-            "review_required": count != expected_lines if expected_lines is not None else False,
+            "review_required": (expected_lines is not None and count != expected_lines) or any(not s.get("face_id") or not s.get("speaker_id") for s in segments),
             "accuracy_status": "not_measured_without_timestamped_ground_truth",
             "warnings": ["Matching counts alone does not establish correct dialogue, speaker, or face attribution.",
                          "Face IDs are episode-local. Names are retained only with explicit OCR evidence."]}

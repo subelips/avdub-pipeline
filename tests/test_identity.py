@@ -52,6 +52,12 @@ class IdentityTests(unittest.TestCase):
                                    atempo_min=0.85, atempo_max=1.25, bgm_volume=0.45)
         self.assertIn("atempo=1.20000", text)
 
+    def test_mux_preserves_silent_video_tail(self):
+        text = build_filter_script([{ "start": 1, "target_duration": 2, "generated_duration": 2}], 1, 2,
+                                  atempo_min=0.85, atempo_max=1.25, bgm_volume=0.45, total_duration=122.578)
+        self.assertIn("apad,atrim=duration=122.578[voice_full]", text)
+        self.assertIn("[voice_full]asplit", text)
+
     def test_timecodes(self):
         self.assertEqual(timecode(122.578), "00:02:02,578")
 

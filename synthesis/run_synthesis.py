@@ -118,7 +118,9 @@ def worker_tts(chunk: List[Dict[str, Any]], **cfg: Any) -> List[Dict[str, Any]]:
         audio = np.asarray(audio, dtype="float32")
         if audio.ndim > 1:
             audio = audio.mean(axis=-1)
-        peak = float(np.max(np.abs(audio))) if audio.size else 0.0
+        if not audio.size or not np.isfinite(audio).all():
+            raise RuntimeError(f"Invalid TTS audio for dialogue {task['index']}")
+        peak = float(np.max(np.abs(audio)))
         if peak > 1e-6:
             audio = audio / peak * 0.92
         out = Path(task["out_wav"])
@@ -149,6 +151,7 @@ def build_filter_script(
     atempo_min: float,
     atempo_max: float,
     bgm_volume: float,
+    total_duration: float | None = None,
 ) -> str:
     lines: List[str] = []
     for i, clip in enumerate(clips):
@@ -167,8 +170,13 @@ def build_filter_script(
     else:
         lines.append("anullsrc=r=48000:cl=stereo,atrim=duration=1[voice_raw]")
 
+    if total_duration is not None:
+        lines.append(f"[voice_raw]apad,atrim=duration={total_duration:.3f}[voice_full]")
+        voice_label = "voice_full"
+    else:
+        voice_label = "voice_raw"
     lines.append(f"[{bgm_index}:a]aresample=48000,volume={bgm_volume:.3f}[bgm]")
-    lines.append("[voice_raw]asplit=2[voice_out][voice_key]")
+    lines.append(f"[{voice_label}]asplit=2[voice_out][voice_key]")
     lines.append(
         "[bgm][voice_key]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=400:makeup=1[ducked]"
     )
@@ -190,6 +198,8 @@ def mux_video(
         raise RuntimeError("ffmpeg is required on PATH")
     bgm_index = len(clips)
     video_index = bgm_index + 1
+    probe = subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(video_path)], text=True)
+    total_duration = float(probe.strip())
     filter_script = build_filter_script(
         clips,
         bgm_index,
@@ -197,6 +207,7 @@ def mux_video(
         atempo_min=settings.atempo_min,
         atempo_max=settings.atempo_max,
         bgm_volume=settings.bgm_volume,
+        total_duration=total_duration,
     )
     script_path = output.parent / "ffmpeg_filter.txt"
     script_path.write_text(filter_script, encoding="utf-8")
