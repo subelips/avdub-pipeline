@@ -1,7 +1,7 @@
 {
   "_comment": "LIVE state file on branch pipeline-state. Edited by core/github_sync.py via GitHub Contents API.",
   "version": 1,
-  "updated_at": "2026-12-18T02:46:53Z",
+  "updated_at": "2026-12-18T02:48:43Z",
   "jobs": {
     "demo_001": {
       "job_id": "demo_001",
@@ -94,8 +94,8 @@
         ]
       },
       "error": null,
-      "status": "PERCEPTION_COMPLETED",
-      "updated_at": "2026-12-18T02:46:53Z",
+      "status": "TRANSLATION_RUNNING",
+      "updated_at": "2026-12-18T02:48:43Z",
       "scripts": {
         "perception_raw": "state/jobs/e2e-character-lock/perception_raw.json"
       },
@@ -117,6 +117,12 @@
           "status": "PERCEPTION_COMPLETED",
           "at": "2026-12-18T02:46:53Z",
           "message": "Perception phase complete: 55 segments, 3 speaker clusters"
+        },
+        {
+          "phase": 2,
+          "status": "TRANSLATION_RUNNING",
+          "at": "2026-12-18T02:48:43Z",
+          "message": "Translation phase diarization + localization started"
         }
       ],
       "detected_language": "zh",
